@@ -1,0 +1,12 @@
+import { launch, check, results } from './lib.mjs';
+const b = await launch(); const ctx = await b.newContext({ viewport: { width: 360, height: 740 } });
+await ctx.addInitScript(() => { window.__sp = []; window.SpeechSynthesisUtterance = function (t) { this.text = t; }; const ss = { getVoices: () => [], cancel() { ss._c = null; }, speak(u) { window.__sp.push({ t: u.text, r: u.rate }); ss._c = u; setTimeout(() => { if (ss._c === u) u.onend && u.onend({}); }, 5); }, addEventListener() { } }; Object.defineProperty(window, 'speechSynthesis', { value: ss }); const st = window.setTimeout; window.setTimeout = (f, d, ...a) => st(f, d >= 300 ? d / 25 : d, ...a); });
+const p = await ctx.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message));
+await p.goto('file://' + process.argv[2] + '#mf-selftest'); await p.waitForSelector('#app .card');
+await p.click('[data-tab=verses]'); await p.click('[data-act=lopen]');
+await p.selectOption('[data-chg=lratear]', '0.7'); await p.selectOption('[data-chg=lrate]', '1.2'); await p.selectOption('[data-chg=lslow]', '0.5');
+await p.click('#lPlay'); await p.waitForFunction(() => window.__sp.length >= 3);
+const r = await p.evaluate(() => window.__sp.slice(0, 3).map(x => x.r)); check('Arabic 0.7, English 1.2, slow 0.5', JSON.stringify(r) === '[0.7,1.2,0.5]', r);
+await p.click('#lPlay'); await p.reload(); await p.waitForSelector('#app .card'); await p.click('[data-tab=verses]'); await p.click('[data-act=lopen]');
+const v = await p.evaluate(() => [document.querySelector('[data-chg=lratear]').value, document.querySelector('[data-chg=lrate]').value, document.querySelector('[data-chg=lslow]').value]); check('speeds remembered', JSON.stringify(v) === '["0.7","1.2","0.5"]', v);
+check('no errors', p.errors.length === 0, p.errors); await b.close(); console.log(results.every(x => x.ok) ? 'ALL OK' : 'FAIL');
