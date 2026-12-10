@@ -126,6 +126,30 @@ input:focus,select:focus{outline:none;border-color:var(--pri)}
 .chip{padding:6px 10px;border-radius:12px;background:var(--soft);cursor:pointer;border:0;font-size:14px}
 .chip.ar{font-size:22px;padding:2px 12px;line-height:1.7}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;max-width:90vw}
+.wsgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wstable{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wsr{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:9px 10px;border-top:1px solid var(--line)}
+.wsr:first-child{border-top:0}.wsr:nth-child(even){background:var(--soft)}
+.wsh{display:flex;align-items:center;gap:8px;flex:1 1 230px;min-width:0}
+.wsn{font-size:12px;color:var(--muted);min-width:30px;font-variant-numeric:tabular-nums}
+.wsb{display:flex;gap:4px;flex-wrap:wrap;flex:1;align-items:center}
+.wsar{background:none;border:0;font-family:var(--ar);font-size:26px;line-height:1.5;cursor:pointer;padding:0 2px;color:var(--ink);text-align:right;direction:rtl}
+.wsvi{font-size:12px;margin-right:6px;opacity:.55;vertical-align:middle}
+.wsi{display:flex;gap:6px;flex:2 1 300px;align-items:center;min-width:0;max-width:100%}
+.wsin{flex:1 1 0;width:0;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.wsin:focus{outline:2px solid var(--pri);outline-offset:0}
+.wsfb{flex-basis:100%;border-radius:12px;padding:10px 12px;font-size:14px}
+.wsfb.bad{background:var(--badbg)}.wsfb.know{background:var(--card);border:1px solid var(--pri)}
+.wsbook{font-weight:700;font-size:16px}
+.wsmean{flex:2 1 260px;font-size:15px}
+.wstick{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;font-weight:700}
+.wsdonehd{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;cursor:pointer;font-size:16px;color:var(--ink)}
+.wsdonecard #wsdonebox{margin-top:10px}
+.wsm .box{max-width:560px;max-height:86vh;overflow:auto}
+.wsvx{border-top:1px solid var(--line);padding:10px 0}
+.wsvar{font-family:var(--ar);font-size:24px;line-height:1.9;margin:6px 0;text-align:right}
+mark.wsmk{background:var(--goldbg);color:var(--ink);border-radius:6px;padding:0 3px;box-shadow:inset 0 -2px 0 var(--gold)}
+.wsven{margin-top:6px;font-size:15px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:grid;place-items:center;padding:20px}
 .modal .box{background:var(--card);border-radius:18px;padding:18px;max-width:420px;width:100%}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
@@ -291,7 +315,7 @@ W.forEach(w => { w.unsafe = (w.check || []).some(c => !OKCHECK.test(c)); w.rootQ
 /* ====================== STORAGE ====================== */
 const KEY = 'mafaheem_trainer_v1';
 let storageOK = true;
-function defaults() { return { v: 1, days: 10, day: 1, theme: 'auto', sd: {}, plan: {}, seen: {}, prog: {}, log: [], notes: [], acc: {}, best: {}, qs: {}, imported: false, vp: {}, vp2: {}, vp3: {}, vlog: [], vlevel: 1, listen: cleanListen(null), mlog: [] }; }
+function defaults() { return { v: 1, days: 10, day: 1, theme: 'auto', sd: {}, plan: {}, seen: {}, prog: {}, log: [], notes: [], acc: {}, best: {}, qs: {}, imported: false, vp: {}, vp2: {}, vp3: {}, vlog: [], vlevel: 1, listen: cleanListen(null), mlog: [], ws: wsEmpty() }; }
 /* ---- validation of saved progress (read from the browser at start-up, and from a restored backup file) ---- */
 const THEMES = ['auto', 'light', 'dark'];
 const QTS = ['type', 'pick', 'rev', 'who', 'when', 'form', 'make', 'gender', 'number', 'plural', 'pkind', 'pperson', 'root', 'fam'];
@@ -329,6 +353,7 @@ function cleanState(o, strict) {
     if ('theme' in o && THEMES.indexOf(o.theme) < 0) return null;
     for (const k of ['sd', 'plan', 'seen', 'acc', 'best', 'qs', 'vp', 'vp2', 'vp3']) if (k in o && !isObj(o[k])) return null;
     for (const k of ['log', 'notes', 'vlog']) if (k in o && !Array.isArray(o[k])) return null;
+    if ('ws' in o && !isObj(o.ws)) return null;
   }
   const s = defaults();
   s.days = fixInt(o.days, 3, 32, 10); s.day = fixInt(o.day, 1, s.days, 1);
@@ -363,6 +388,7 @@ function cleanState(o, strict) {
   });
   if (Array.isArray(o.vlog)) s.vlog = o.vlog.filter(e => isObj(e) && typeof e.id === 'string' && VBY[e.id]).slice(-1000).map(e => ({ t: fixInt(e.t, 0, 9e15, 0), id: e.id, l: fixInt(e.l, 1, 3, 1), s: fixInt(e.s, 0, 100, 0), miss: (Array.isArray(e.miss) ? e.miss : []).filter(m => typeof m === 'string').slice(0, 12).map(m => m.slice(0, 40)) }));
   s.listen = cleanListen(o.listen);
+  s.ws = cleanWs(o.ws); /* word sheet */
   if (Array.isArray(o.mlog)) { /* detailed record of verse mistakes (what was typed, what was wrong) */
     const wl = a => Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, 20).map(x => x.slice(0, 40)) : [];
     s.mlog = o.mlog.filter(e => isObj(e) && typeof e.id === 'string' && VBY[e.id]).slice(-2500).map(e => ({ t: fixInt(e.t, 0, 9e15, 0), id: e.id, l: fixInt(e.l, 1, 3, 1), s: fixInt(e.s, 0, 100, 0), h: e.h === true, x: strOf(e.x, 500), m: wl(e.m), e: wl(e.e), o: wl(e.o), r: wl(e.r), n: wl(e.n), g: wl(e.g), ng: e.ng === true, cp: strOf(e.cp, 200), src: strOf(e.src, 20) }));
@@ -1139,7 +1165,7 @@ function finishSession() {
 
 /* ====================== UI ====================== */
 const APP = $('#app');
-let V = { tab: 'today', detail: null, more: false, guide: false, listen: false, lesson: 1, q: '', scope: 'today', vbook: 1, vlesson: 1 };
+let V = { tab: 'today', detail: null, more: false, guide: false, listen: false, sheet: false, lesson: 1, q: '', scope: 'today', vbook: 1, vlesson: 1 };
 let DECK = null;
 function applyTheme() { document.documentElement.setAttribute('data-theme', S.theme || 'auto'); }
 function toast(msg) { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
@@ -1197,6 +1223,7 @@ function viewToday() {
 /* ---------- Learn ---------- */
 function plain(s) { return s.replace(/[ً-ٰٟۖ-ۭ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ی/g, 'ي').replace(/ک/g, 'ك').replace(/ى/g, 'ي'); }
 function viewLearn() {
+  if (V.sheet && !V.detail) return viewSheet();
   if (V.detail) {
     const w = BY[V.detail];
     return vParkBar() + '<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" data-act="back">‹ Back</button>' + (VPARK ? '<button class="btn sm pri" data-act="vback">📜 Back to verse</button>' : '') + '</div><div class="card">' + wordCard(w) + '<div class="row mt"><button class="btn pri grow" data-act="askword" data-arg="' + w.id + '">Ask me about this word</button></div></div>';
@@ -1211,7 +1238,9 @@ function vParkBar() {
   return '<div class="card parkbar" data-act="vback" role="button"><span style="font-size:22px">📜</span><div class="grow"><b>Verse practice paused</b><div class="small muted">' + esc(VPARK.title) + ' · verse ' + (VPARK.i + 1) + ' of ' + VPARK.ids.length + (v ? ' · ' + vRef(v) : '') + '</div></div><span class="pill">Return ›</span></div>';
 }
 function viewLearnList() {
-  let h = '<div class="card"><div class="row"><select id="lsel" class="grow" data-chg="lesson">';
+  const wst = wsStats();
+  let h = '<div class="card"><div class="step"><div class="t"><b>📋 Word sheet</b><span class="muted small">All ' + W.length + ' words in one list, like Excel · Round ' + S.ws.r + ' · ' + wst.done + ' / ' + W.length + ' done' + (wst.first ? ' · ' + wst.first + ' ✓ first try' : '') + '</span></div><button class="btn sm pri" data-act="wsopen">Open</button></div></div>';
+  h += '<div class="card"><div class="row"><select id="lsel" class="grow" data-chg="lesson">';
   for (let l = 1; l <= 32; l++) { const bk = l <= 10 ? 1 : l <= 20 ? 2 : 3; h += '<option value="' + l + '"' + (V.lesson === l && !V.q ? ' selected' : '') + '>Book ' + bk + ' · Lesson ' + l + ' (' + W.filter(w => w.lesson === l).length + ')</option>'; }
   h += '</select></div><div class="mt"><input type="search" id="lq" placeholder="Search Arabic or English…" value="' + esc(V.q) + '"></div></div>';
   let list;
@@ -1420,7 +1449,7 @@ function renderMain() {
   if (!V.guide && !V.more && V.tab === 'learn' && !V.detail) { const q = $('#lq'); if (q) q.addEventListener('input', e => { V.q = e.target.value; const pos = e.target.selectionStart; render(); const q2 = $('#lq'); if (q2) { q2.focus(); q2.setSelectionRange(pos, pos); } }); }
   const rf = $('#restoreFile'); if (rf) rf.addEventListener('change', restoreFile);
 }
-function openMain(tab) { V.listen = false; SES = null; DECK = null; VS = null; VPARK = null; V.tab = tab; V.detail = null; V.more = false; V.guide = false; render(); window.scrollTo(0, 0); }
+function openMain(tab) { V.sheet = false; { const m = document.getElementById('wsmodal'); if (m) m.remove(); } V.listen = false; SES = null; DECK = null; VS = null; VPARK = null; V.tab = tab; V.detail = null; V.more = false; V.guide = false; render(); window.scrollTo(0, 0); }
 
 /* ====================== ACTIONS ====================== */
 function stepSession(kind) {
@@ -1488,6 +1517,8 @@ const ACT = {
     const first = S.mlog.length ? S.mlog[0].t : Infinity;
     S.vlog.forEach(e => { const v = VBY[e.id]; if (!v || e.t >= first - 5000) return; /* records from the same moment are already in the detailed list */ rows.push([dt(e.t), 'Verse (older record, typed text not kept)', e.id, v.book, v.lesson, 'Level ' + e.l, v.ar, v.en, '', e.s, '', J(e.miss), '', '', '', '', '', '', '', '', ''].map(q).join(',')); });
     S.mlog.forEach(e => { const v = VBY[e.id]; rows.push([dt(e.t), 'Verse', e.id, v.book, v.lesson, 'Level ' + e.l, v.ar, v.en, e.x, e.s, e.h ? 'yes' : 'no', J(e.m), J(e.e), J(e.o), J(e.r), J(e.n), J(e.g), e.ng ? 'yes' : 'no', e.cp, e.src, vcount[e.id]].map(q).join(',')); });
+    const WSK = { ok: 'typed – right', bad: 'typed – not right', near: 'typed – one letter off (not right)', ky: 'I know – I was correct', kn: 'I know – I was wrong', cf: 'I have confusion' };
+    S.ws.log.forEach(e => { const w = BY[e.id]; if (!w) return; rows.push([dt(e.t), 'Word sheet (round ' + e.r + ')', e.id, w.book, w.lesson, WSK[e.k], w.ar, w.en, e.x, '', '', '', '', '', '', '', '', '', '', 'word sheet', (S.ws.w[e.id] && e.r === S.ws.r) ? S.ws.w[e.id].a : ''].map(q).join(',')); });
     if (rows.length < 2) { toast('No mistakes recorded yet. Practise first.'); return; }
     const blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }), u = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = u; a.download = 'mafaheem_mistakes_' + todayStr() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); toast('Mistakes sheet saved (' + (rows.length - 1) + ' rows)');
@@ -1542,7 +1573,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (t) { const f = ACT[t.dataset.act]; if (f) f(t.dataset.arg, t); return; }
   const nb = e.target.closest('#nav button'); if (nb) { openMain(nb.dataset.tab); }
 });
-document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.chg === 'lesson') { V.lesson = +e.target.value; V.q = ''; render(); } });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.chg === 'lesson') { V.lesson = +e.target.value; V.q = ''; render(); } if (e.target.dataset && e.target.dataset.chg === 'wsscope') { WSU.scope = e.target.value; WSU.fb = null; render(); } });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !SES) return;
   if (SES.phase === 'fb') { if (document.activeElement && document.activeElement.id === 'nextBtn') return; e.preventDefault(); advance(); }
@@ -1551,6 +1582,295 @@ document.addEventListener('keydown', e => {
 $('#btnHelp').addEventListener('click', () => { if (SES || DECK || VS) return; V.guide = true; V.more = false; render(); window.scrollTo(0, 0); });
 $('#btnMore').addEventListener('click', () => { if (SES || DECK || VS) return; V.guide = false; V.more = true; render(); window.scrollTo(0, 0); });
 
+
+/* ====================== WORD SHEET: word → verse finder ======================
+   Finds the book's own verses that contain a word-list word (letters only, harakat ignored).
+   Nothing beyond the books: only the 343 verses of the books are searched. */
+const WSV = (() => {
+  const HAR = /[ً-ٰٟۖ-ۭـ]/g;
+  const nrmH = t => String(t).replace(/^ا(?=\u064E)/, 'أ').replace(/^ا(?=\u0650)/, 'إ').replace(HAR, '').replace(/[آٱ]/g, 'ا').replace(/[یى]/g, 'ي').replace(/ک/g, 'ك'); /* short words: keep أ / إ apart (أَنَّ ≠ إِنَّ) */
+  const nrm = t => String(t).replace(HAR, '').replace(/[أإآٱ]/g, 'ا').replace(/[یى]/g, 'ي').replace(/ک/g, 'ك').replace(/ة/g, 'ه').replace(/[ؤئ]/g, 'ء');
+  const noAlif = t => t.length > 1 ? t[0] + t.slice(1).replace(/[اء]/g, '') : t;
+  const PRE = ['', 'و', 'ف', 'ب', 'ل', 'ك', 'ال', 'وال', 'فال', 'بال', 'كال', 'لل', 'ول', 'فل', 'وب', 'فب', 'س', 'وس', 'فس', 'وك', 'لا', 'ولل'];
+  const PRE_V = PRE.filter(p => p.indexOf('ال') < 0 && p.indexOf('لل') < 0); /* verbs never take ال */
+  const SUF = ['', 'ه', 'ها', 'هم', 'هما', 'هن', 'كم', 'كما', 'كن', 'نا', 'ك', 'ي', 'ني', 'ا', 'ون', 'ين', 'وا', 'ت', 'تم', 'ن', 'نهم', 'نكم'];
+  const OTHER_FORM = new Set(['ون', 'ين', 'وا', 'ت', 'تم', 'ن', 'نهم', 'نكم']); /* endings that change the word's person / number */
+  const PREFIX_P = new Set(['و', 'ب', 'ل', 'ف', 'ك', 'ا']);           /* one-letter particles joined to the front */
+  const SUFFIX_P = new Set(['ه', 'كم', 'نا', 'ي', 'ها', 'هما', 'هم', 'ك']); /* pronouns joined to the end */
+  /* the short vowel written after each letter (shadda ignored): a 3-letter word must agree on its first two vowels where both are printed (أَمَرَ ≠ أَمْرًا) */
+  const vow = t => { const out = []; for (const c of String(t)) { if (/[\u064B-\u0652]/.test(c)) { if (c !== '\u0651' && out.length) out[out.length - 1] = c; } else if (!/[\u0653-\u065F\u0670\u06D6-\u06ED\u0640]/.test(c)) out.push(''); } return out; };
+  const toks = s => String(s).split(/[\s۝ۖ-ۜ۞۩()\[\]«»0-9٠-٩۰-۹،؛.,:!?…]+/).filter(Boolean);
+  let IDX = null;
+  function build() {
+    IDX = VERSES.map(v => { const raw = toks(vArabic(v)); return { v, raw, n: raw.map(nrm), h: raw.map(nrmH), vv: raw.map(vow), w: (v.words || []).map(x => nrmH(x.ar)) }; });
+  }
+  function forms(w) {
+    /* "a – b", "x (y)", "جِئْتُ(كُمْ) بِ" → list of forms; each form = list of tokens */
+    const out = [];
+    String(w.ar).split(/\s*–\s*/).forEach(p => {
+      const inside = (p.match(/\(([^)]*)\)/) || [])[1];
+      const bare = p.replace(/\([^)]*\)/g, '').trim();
+      if (bare) out.push(bare.split(/\s+/).filter(Boolean).map(x => [nrm(x), nrmH(x), vow(x)]));
+      if (inside && /[؀-ۿ]/.test(inside)) { const joined = p.replace(/[()]/g, '').trim(); out.push(joined.split(/\s+/).filter(Boolean).map(x => [nrm(x), nrmH(x), vow(x)])); out.push([[nrm(inside), nrmH(inside), vow(inside)]]); }
+    });
+    return out.map(f => f.filter(x => x[0])).filter(f => f.length);
+  }
+  function tokHit(t, f, loose, noun2, isVerb, words, tv, fv) {
+    if (!f) return false;
+    if (f.length <= 2 || (f.length === 3 && /^[أإ]/.test(f) && f.length === 2)) {
+      if (t === f) return 2;
+      for (const p of ['و', 'ف']) if (t === p + f) return 2;
+      if (f.length === 1 && PREFIX_P.has(f)) return t.length > 2 && t[0] === f && ((f === 'ك' ? /^ال/ : /^[اأإآ]/).test(t.slice(1)) || words);
+      if (SUFFIX_P.has(f)) return t.length > f.length + 1 && t.endsWith(f);
+      if (!noun2) return false;
+      for (const p of ['ال', 'وال', 'فال', 'بال', 'لل', 'ب', 'ل']) for (const s of ['', 'ه', 'هم', 'كم', 'ا']) if (t === p + f + s) return true;
+      return false;
+    }
+    const bases = [f]; if (f.startsWith('ال') && f.length > 3) bases.push(f.slice(2));
+    bases.slice().forEach(b => { if (b.endsWith('ه')) bases.push(b.slice(0, -1) + 'ت'); if (b.endsWith('ي') && b.length >= 3) bases.push(b.slice(0, -1) + 'ا'); });
+    for (const b of bases) for (const p of (isVerb ? PRE_V : PRE)) { if (!t.startsWith(p)) continue; const rest = t.slice(p.length); for (const s of SUF) { if (rest === b + s) { if (f.length === 3 && tv && fv && b === f && !vowOk(tv, fv, p.length)) continue; return OTHER_FORM.has(s) ? 1 : 2; } if (loose && !OTHER_FORM.has(s) && noAlif(b).length >= 3 && noAlif(rest) === noAlif(b + s)) return 1; } }
+    return 0;
+  }
+  function vowOk(tv, fv, at) { for (let i = 0; i < 2; i++) { const a = fv[i], b = tv[at + i]; if (a && b && a !== b && !(a + b).match(/[\u064B-\u064D]/)) return false; } return true; }
+  function hitsIn(entry, fs, loose, noun2, isVerb) {
+    const marks = new Set(); let qual = 0;
+    for (const f of fs) {
+      const content = f.filter(x => x[0].length > 2), use = content.length ? content : f;
+      let q = 2;
+      const pos = use.map(x => {
+        let best = -1, bq = 0;
+        const inTable = entry.w.indexOf(x[1]) >= 0; /* Book 1 verse tables list joined particles separately */
+        for (let k = 0; k < entry.n.length; k++) {
+          const r = x[0].length > 2 ? tokHit(entry.n[k], x[0], loose && x[0].length >= 4, noun2, isVerb, false, entry.vv[k], x[2]) : (tokHit(entry.h[k], x[1], false, noun2, isVerb, inTable) ? 2 : 0);
+          if (+r > bq) { bq = +r; best = k; if (bq === 2) break; }
+        }
+        q = Math.min(q, bq); return best;
+      });
+      if (pos.every(i => i >= 0)) { pos.forEach(i => marks.add(i)); qual = Math.max(qual, q); }
+    }
+    return { marks, qual };
+  }
+  const CACHE = Object.create(null);
+  /* → [{v, marks:Set(token index)}], own lesson first, then the rest in book order */
+  function find(w) {
+    if (CACHE[w.id]) return CACHE[w.id];
+    if (!IDX) build();
+    const fs = forms(w), noun2 = w.type !== 'particle', isVerb = w.type === 'verb';
+    let res = [];
+    for (const loose of [false, true]) {
+      IDX.forEach(e => { const m = hitsIn(e, fs, loose, noun2, isVerb); if (m.marks.size) res.push({ v: e.v, raw: e.raw, marks: m.marks, exact: m.qual === 2 }); });
+      if (res.length) break;
+    }
+    res = res.filter(r => r.exact).concat(res.filter(r => !r.exact)); /* the same form first, other forms of the same letters after */
+    const own = res.filter(r => r.v.lesson === w.lesson), other = res.filter(r => r.v.lesson !== w.lesson);
+    return (CACHE[w.id] = { own, other });
+  }
+  return { find, nrm };
+})();
+
+/* ====================== WORD SHEET (all 792 words, like a spreadsheet) ======================
+   S.ws = { r: round, st: start time, w: { id: { a: tries that were not right, d: done, f: first-try tick,
+            h: 't' typed / 'k' "I know", v: verse looked at before it was right, c: confusion count, t: time done } },
+            log: [{ t, id, r, k, x }], hist: [{ r, st, en, res: { id: [tries to right (0 = not done), first tick, confusion] } }] }
+   k: ok = typed right · bad = typed wrong · near = typed, one letter off (strict: not right) · ky = I know → I was correct ·
+      kn = I know → I was wrong · cf = I have confusion.  Typed answers also count in the normal word progress (Mastered / PhD). */
+let WSU = { scope: 'all', filt: 'all', open: false, fb: null, help: false };
+function wsRec(id) { return S.ws.w[id] || (S.ws.w[id] = { a: 0, d: 0, f: 0, h: '', v: 0, c: 0, t: 0 }); }
+function wsLog(id, k, x) { S.ws.log.push({ t: Date.now(), id, r: S.ws.r, k, x: String(x || '').slice(0, 200) }); if (S.ws.log.length > 4000) S.ws.log = S.ws.log.slice(-4000); }
+const wsNo = Object.create(null); W.forEach((w, i) => { wsNo[w.id] = i + 1; });
+function wsStats() {
+  const s = { done: 0, first: 0, one: 0, two: 0, weak: 0, open: 0, conf: 0, left: 0 };
+  W.forEach(w => {
+    const x = S.ws.w[w.id];
+    if (!x || !x.d) { s.left++; if (x && x.a) s.open++; } else { s.done++; if (x.f) s.first++; else if (x.a === 0) s.one++; else if (x.a === 1) s.two++; else s.weak++; }
+    if (x && x.c) s.conf++;
+  });
+  return s;
+}
+const wsIsWeak = x => !!x && x.a >= 2;
+function wsInScope(w) { const sc = WSU.scope; return sc === 'all' || (sc[0] === 'B' ? w.book === +sc.slice(1) : w.lesson === +sc.slice(1)); }
+function wsPass(w, done) {
+  const x = S.ws.w[w.id];
+  if (!wsInScope(w)) return false;
+  if (!!(x && x.d) !== done) return false;
+  if (WSU.filt === 'weak') return wsIsWeak(x);
+  if (WSU.filt === 'strong') return !!(x && x.f);
+  if (WSU.filt === 'conf') return !!(x && x.c);
+  return true;
+}
+function wsBadges(x) {
+  if (!x) return '';
+  let h = '';
+  if (x.a) h += '<span class="pill bad" title="Tries that were not right">' + x.a + ' ✗</span>';
+  if (x.c) h += '<span class="pill gold" title="Confusion">? ' + x.c + '</span>';
+  if (x.v && !x.d) h += '<span class="pill" title="Verse looked at">📜</span>';
+  return h;
+}
+function wsPendRow(w) {
+  const x = S.ws.w[w.id], fb = WSU.fb && WSU.fb.id === w.id ? WSU.fb : null;
+  let h = '<div class="wsr" id="wsr-' + w.id + '"><div class="wsh"><span class="wsn">' + wsNo[w.id] + '</span><span class="wsb">' + wsBadges(x) + '</span>' +
+    '<button class="wsar" data-act="wsverse" data-arg="' + w.id + '" title="Show the verse">' + esc(w.ar) + '<span class="wsvi">📜</span></button></div>' +
+    '<div class="wsi"><input class="wsin" id="wsin-' + w.id + '" data-id="' + w.id + '" placeholder="Meaning…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Meaning of word ' + wsNo[w.id] + '">' +
+    '<button class="btn sm pri" data-act="wscheck" data-arg="' + w.id + '">Check</button><button class="btn sm" data-act="wsknow" data-arg="' + w.id + '">I know</button></div>';
+  if (fb) {
+    const you = fb.x ? '<div>You wrote: <b>' + esc(fb.x) + '</b></div>' : '';
+    if (fb.kind === 'know') h += '<div class="wsfb know"><div class="small muted">Book</div><div class="wsbook">' + esc(w.en) + '</div>' + you + '<div class="row mt"><button class="btn sm ok" data-act="wsyes" data-arg="' + w.id + '">✓ I was correct</button><button class="btn sm" data-act="wsno" data-arg="' + w.id + '">✗ I was wrong</button><button class="btn sm ghost" data-act="wsconf" data-arg="' + w.id + '">? I have confusion</button></div></div>';
+    else h += '<div class="wsfb bad"><b>' + (fb.kind === 'near' ? 'Almost – one letter off. Counted as not correct.' : 'Not correct.') + '</b>' + you + '<div class="small muted mt">Book</div><div class="wsbook">' + esc(w.en) + '</div><div class="row mt"><button class="btn sm" data-act="wshide" data-arg="' + w.id + '">Hide</button>' + (fb.cf ? '<span class="small muted">Confusion noted</span>' : '<button class="btn sm ghost" data-act="wsconf" data-arg="' + w.id + '">? I have confusion</button>') + '</div></div>';
+  }
+  return h + '</div>';
+}
+function wsDoneRow(w) {
+  const x = S.ws.w[w.id];
+  const mark = x.f ? '<span class="wstick" title="Right on the first try">✓</span>' : '<span class="pill' + (x.a >= 2 ? ' bad' : '') + '">' + (x.a + 1) + (x.a ? ' tries' : ' try') + (x.v ? ' · 📜' : '') + '</span>';
+  return '<div class="wsr done" id="wsd-' + w.id + '"><div class="wsh"><span class="wsn">' + wsNo[w.id] + '</span><span class="wsb">' + mark + (x.c ? '<span class="pill gold">? ' + x.c + '</span>' : '') + '<span class="small muted" title="' + (x.h === 'k' ? 'I know' : 'Typed') + '">' + (x.h === 'k' ? '🙋' : '✍') + '</span></span>' +
+    '<button class="wsar" data-act="wsverse" data-arg="' + w.id + '">' + esc(w.ar) + '<span class="wsvi">📜</span></button></div><div class="wsmean">' + esc(w.en) + '</div></div>';
+}
+function wsDashHTML() {
+  const s = wsStats(), N = W.length;
+  let h = '<div class="row"><b class="grow">Round ' + S.ws.r + ' · ' + s.done + ' / ' + N + ' done</b><span class="muted small">' + s.left + ' left</span></div>' + bar(s.done, N, 'ok');
+  h += '<div class="wsgrid mt"><div class="stat"><b style="color:var(--ok)">' + s.first + '</b><span>✓ First try</span></div><div class="stat"><b>' + (s.one + s.two) + '</b><span>1–2 tries</span></div><div class="stat"><b style="color:var(--bad)">' + s.weak + '</b><span>3+ tries</span></div>' +
+    '<div class="stat"><b style="color:var(--gold)">' + s.conf + '</b><span>Confusion</span></div><div class="stat"><b>' + s.open + '</b><span>Tried, not yet</span></div><div class="stat"><b>' + (s.left - s.open) + '</b><span>Not tried</span></div></div>';
+  return h;
+}
+function viewSheet() {
+  const s = wsStats(), N = W.length;
+  let h = '<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" data-act="wsclose">‹ Back</button><b class="grow">📋 Word sheet</b><button class="btn sm ghost" data-act="wshelp">' + (WSU.help ? 'Hide help' : 'ⓘ How it works') + '</button></div>';
+  if (WSU.help) h += '<div class="card small"><p style="margin-top:0"><b>Type the meaning</b> and press Check (or Enter). Marking is strict, as in the book. Right → the word moves up to <b>Done</b>. Not right → you see the book\'s meaning; the box stays empty for you to try later.</p><p><b>I know</b> shows the book\'s meaning (and what you typed, if anything). Then choose: <b>✓ I was correct</b> (counts as right), <b>✗ I was wrong</b> (back to blank) or <b>? I have confusion</b> (noted for your report, back to blank).</p><p><b>✓ First try</b> = right on the first try without looking at the verse. Tap the Arabic word to see its verse from the book; that is allowed, but the word then cannot get the first-try tick.</p><p style="margin-bottom:0">Save report gives a sheet (Excel) of every word: tries, ticks, confusions and what you typed.</p></div>';
+  h += '<div class="card" id="wsdash">' + wsDashHTML() + '</div>';
+  h += '<div class="row" style="margin:-4px 0 12px"><button class="btn sm" data-act="wsreport">Save report</button><button class="btn sm" data-act="wsweak">Practise weak words</button>' + (s.done ? '<button class="btn sm ghost" data-act="wsround">Start a new round</button>' : '') + '</div>';
+  if (s.done === N) h += '<div class="card" style="border:2px solid var(--ok)"><h2 style="margin-top:0">Round ' + S.ws.r + ' complete 🎉</h2><p class="muted">' + s.first + ' words right on the first try, ' + s.weak + ' needed 3 or more tries. Save the report first if you want to share it.</p><div class="row"><button class="btn sm pri" data-act="wsround">Start round ' + (S.ws.r + 1) + '</button><button class="btn sm" data-act="wsverses">Go to the verses</button></div></div>';
+  let opts = '<option value="all">All 792 words</option>' + [1, 2, 3].map(b => '<option value="B' + b + '"' + (WSU.scope === 'B' + b ? ' selected' : '') + '>Book ' + b + '</option>').join('');
+  for (let l = 1; l <= 32; l++) opts += '<option value="L' + l + '"' + (WSU.scope === 'L' + l ? ' selected' : '') + '>Lesson ' + l + '</option>';
+  const chip = (k, t) => '<button class="btn sm ' + (WSU.filt === k ? 'pri' : 'ghost') + '" data-act="wsfilt" data-arg="' + k + '">' + t + '</button>';
+  h += '<div class="card"><div class="row"><select class="grow" data-chg="wsscope" aria-label="Which words">' + opts + '</select></div><div class="row mt">' + chip('all', 'All') + chip('weak', 'Weak (3+ tries)') + chip('strong', 'Strong ✓') + chip('conf', '? Confusion') + '</div></div>';
+  const done = W.filter(w => wsPass(w, true)), pend = W.filter(w => wsPass(w, false));
+  h += '<div class="card wsdonecard"><button class="wsdonehd" data-act="wsdone"><b>✓ Done</b> <span class="pill ok" id="wsdonen">' + done.length + '</span><span class="grow"></span><span>' + (WSU.open ? '▾' : '▸') + '</span></button><div id="wsdonebox" class="wstable' + (WSU.open ? '' : ' hide') + '">' + (WSU.open ? done.slice().sort((a, b) => S.ws.w[b.id].t - S.ws.w[a.id].t).map(wsDoneRow).join('') : '') + '</div></div>';
+  h += '<div class="card"><div class="row"><b class="grow">To answer</b><span class="pill" id="wspendn">' + pend.length + '</span></div><div id="wspend" class="wstable mt">' + (pend.length ? pend.map(wsPendRow).join('') : '<div class="muted" style="padding:10px 0">' + (WSU.filt === 'strong' ? 'Strong words are in Done (open it above).' : 'Nothing left here.') + '</div>') + '</div></div>';
+  return h;
+}
+/* ---- small updates without redrawing the whole sheet (keeps what is typed in other rows) ---- */
+function wsRefreshRow(id) { const el = document.getElementById('wsr-' + id); if (!el) return; const val = (document.getElementById('wsin-' + id) || {}).value || ''; el.outerHTML = wsPendRow(BY[id]); const i = document.getElementById('wsin-' + id); if (i && !(WSU.fb && WSU.fb.id === id)) i.value = val; }
+function wsRefreshDash() { const d = document.getElementById('wsdash'); if (d) d.innerHTML = wsDashHTML(); }
+function wsCloseFb() { if (!WSU.fb) return; const id = WSU.fb.id; WSU.fb = null; wsRefreshRow(id); }
+function wsOpenFb(fb) { if (WSU.fb && WSU.fb.id !== fb.id) wsCloseFb(); WSU.fb = fb; wsRefreshRow(fb.id); const i = document.getElementById('wsin-' + fb.id); if (i) i.value = ''; }
+function wsNextInput(id) { const el = document.getElementById('wsr-' + id); let n = el && el.nextElementSibling; while (n && !n.classList.contains('wsr')) n = n.nextElementSibling; return n ? n.querySelector('.wsin') : null; }
+function wsMarkDone(id, how) {
+  const x = wsRec(id); x.d = 1; x.h = how; x.f = x.a === 0 && !x.v ? 1 : 0; x.t = Date.now();
+  save();
+  const next = wsNextInput(id), el = document.getElementById('wsr-' + id);
+  if (WSU.fb && WSU.fb.id === id) WSU.fb = null;
+  if (el) el.remove();
+  const pn = document.getElementById('wspendn'); if (pn) pn.textContent = W.filter(w => wsPass(w, false)).length;
+  const dn = document.getElementById('wsdonen'); if (dn) dn.textContent = W.filter(w => wsPass(w, true)).length;
+  const box = document.getElementById('wsdonebox'); if (box && WSU.open && wsPass(BY[id], true)) box.insertAdjacentHTML('afterbegin', wsDoneRow(BY[id]));
+  wsRefreshDash();
+  if (wsStats().done === W.length) { render(); window.scrollTo(0, 0); return; }
+  if (next) next.focus({ preventScroll: false });
+  toast((x.f ? '✓ First try · ' : '✓ ') + BY[id].en + ' – moved to Done');
+}
+function wsCheck(id) {
+  const w = BY[id], i = document.getElementById('wsin-' + id); if (!w || !i) return;
+  const txt = i.value.trim(); if (!txt) { i.focus(); toast('Type the meaning first, or press I know'); return; }
+  const j = judgeTyped(w, txt), q = { id, qt: 'type', rightLabel: w.en, rightKey: id };
+  if (j === 'ok') { record(q, true, txt, txt); wsLog(id, 'ok', txt); wsMarkDone(id, 't'); return; }
+  record(q, false, txt, txt); wsRec(id).a++; wsLog(id, j === 'near' ? 'near' : 'bad', txt); save();
+  wsOpenFb({ id, kind: j === 'near' ? 'near' : 'bad', x: txt }); wsRefreshDash();
+}
+/* ---- verse panel: the book's own verses that contain the word ---- */
+function wsVerseHTML(r, k) {
+  const v = r.v, toks = r.raw.map((t, i) => r.marks.has(i) ? '<mark class="wsmk">' + esc(t) + '</mark>' : esc(t)).join(' ');
+  return '<div class="wsvx"><div class="row small muted"><span class="grow">Book ' + v.book + ' · Lesson ' + v.lesson + ' · ' + vRef(v) + '</span>' + (r.exact ? '' : '<span class="pill">same letters, other form</span>') + '</div><div class="wsvar" dir="rtl" lang="ar">' + toks + '</div><button class="btn sm ghost" data-act="wsen" data-arg="' + k + '">Show English</button><div class="wsven hide" id="wsven-' + k + '">' + esc(v.en) + '</div></div>';
+}
+function wsShowVerses(id, more) {
+  const w = BY[id]; if (!w) return;
+  const r = WSV.find(w), x = S.ws.w[id];
+  if (!(x && x.d)) { const y = wsRec(id); if (!y.v) { y.v = 1; save(); wsRefreshRow(id); } }
+  const own = r.own.slice(0, 4), other = r.other.slice(0, more ? 12 : 3);
+  let h = '<div class="row"><span class="ar grow" style="font-size:30px;text-align:right">' + esc(w.ar) + '</span><button class="btn sm ghost" data-act="wsmclose">✕</button></div>';
+  if (!r.own.length && !r.other.length) h += '<p class="muted">This word is not in the verses of the books (it is in the word list and the short exercises only).</p>';
+  if (own.length) h += '<div class="small" style="font-weight:700;margin-top:6px">From its own lesson (' + w.lesson + ')</div>' + own.map((x, k) => wsVerseHTML(x, 'o' + k)).join('');
+  if (other.length) h += '<div class="small" style="font-weight:700;margin-top:10px">' + (own.length ? 'Also in other lessons' : 'In other lessons') + ' (' + r.other.length + ')</div>' + other.map((x, k) => wsVerseHTML(x, 't' + k)).join('');
+  if (!more && r.other.length > 3) h += '<button class="btn sm ghost mt" data-act="wsmore" data-arg="' + id + '">Show more verses</button>';
+  if (!(x && x.d)) h += '<p class="small muted" style="margin-bottom:0">Looking at the verse is allowed. This word can no longer get the first-try ✓ in this round.</p>';
+  let m = document.getElementById('wsmodal');
+  if (!m) { m = document.createElement('div'); m.id = 'wsmodal'; m.className = 'modal wsm'; m.addEventListener('click', e => { if (e.target === m) m.remove(); }); document.body.appendChild(m); }
+  m.innerHTML = '<div class="box" role="dialog" aria-label="Verses">' + h + '</div>';
+}
+/* ---- report (one row per word; opens in Excel / Sheets) ---- */
+function wsReport() {
+  const q = x => '"' + String(x == null ? '' : x).replace(/"/g, '""').replace(/[\r\n]+/g, ' ') + '"';
+  const typed = {}, conf = {};
+  S.ws.log.forEach(e => { if (e.r !== S.ws.r) return; if (e.x && e.k !== 'cf') (typed[e.id] = typed[e.id] || []).push(e.x + ({ ky: ' (I know: correct)', kn: ' (I know: wrong)' }[e.k] || '')); if (e.k === 'cf') (conf[e.id] = conf[e.id] || []).push(e.x || '(nothing typed)'); });
+  const past = S.ws.hist.slice(-5);
+  const head = ['no', 'item_id', 'book', 'lesson', 'arabic', 'book_meaning', 'status', 'tries_to_right', 'first_try_tick', 'answered_by', 'verse_seen_before_right', 'not_right_count', 'confusion_count', 'my_typed_answers', 'confusion_notes'];
+  past.forEach(p => head.push('round' + p.r + '_tries', 'round' + p.r + '_first_tick'));
+  const rows = [head.join(',')];
+  W.forEach(w => {
+    const x = S.ws.w[w.id] || { a: 0, d: 0, f: 0, h: '', v: 0, c: 0 };
+    const row = [wsNo[w.id], w.id, w.book, w.lesson, w.ar, w.en, x.d ? 'done' : (x.a ? 'tried, not yet' : 'not tried'), x.d ? x.a + 1 : '', x.f ? 'yes' : '', x.d ? (x.h === 'k' ? 'I know' : 'typed') : '', x.v ? 'yes' : '', x.a, x.c, (typed[w.id] || []).join(' | '), (conf[w.id] || []).join(' | ')];
+    past.forEach(p => { const z = p.res[w.id]; row.push(z && z[0] ? z[0] : '', z && z[1] ? 'yes' : ''); });
+    rows.push(row.map(q).join(','));
+  });
+  const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }), u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = 'mafaheem_word_sheet_round' + S.ws.r + '_' + todayStr() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+  toast('Word sheet report saved');
+}
+const WS_ACT = {
+  wsopen: () => { V.sheet = true; WSU.fb = null; render(); window.scrollTo(0, 0); },
+  wsclose: () => { V.sheet = false; WSU.fb = null; render(); window.scrollTo(0, 0); },
+  wshelp: () => { WSU.help = !WSU.help; render(); },
+  wsfilt: a => { WSU.filt = a; WSU.fb = null; render(); },
+  wsdone: () => { WSU.open = !WSU.open; render(); },
+  wscheck: a => wsCheck(a),
+  wsknow: a => { const i = document.getElementById('wsin-' + a); wsOpenFb({ id: a, kind: 'know', x: i ? i.value.trim() : '' }); },
+  wsyes: a => { const fb = WSU.fb; wsLog(a, 'ky', fb && fb.x); wsMarkDone(a, 'k'); },
+  wsno: a => { const fb = WSU.fb; wsRec(a).a++; wsLog(a, 'kn', fb && fb.x); save(); wsCloseFb(); wsRefreshDash(); const i = document.getElementById('wsin-' + a); if (i) i.value = ''; },
+  wsconf: a => {
+    const fb = WSU.fb, x = wsRec(a); x.c++; wsLog(a, 'cf', fb && fb.x);
+    if (fb && fb.kind === 'know') { x.a++; save(); wsCloseFb(); } else { save(); if (fb) { fb.cf = true; wsRefreshRow(a); } }
+    wsRefreshDash(); toast('Confusion noted – it will be in your report');
+  },
+  wshide: () => wsCloseFb(),
+  wsverse: a => wsShowVerses(a, false),
+  wsmore: a => wsShowVerses(a, true),
+  wsmclose: () => { const m = document.getElementById('wsmodal'); if (m) m.remove(); },
+  wsen: (a, el) => { const e = document.getElementById('wsven-' + a); if (e) { e.classList.toggle('hide'); if (el) el.textContent = e.classList.contains('hide') ? 'Show English' : 'Hide English'; } },
+  wsreport: () => wsReport(),
+  wsweak: () => {
+    const ids = W.filter(w => wsInScope(w) && wsIsWeak(S.ws.w[w.id])).map(w => w.id);
+    if (!ids.length) { toast('No weak words yet (weak = 3 or more tries).'); return; }
+    startSession({ title: 'Weak words from the sheet', items: shuffle(ids).slice(0, 30).map(id => ({ id, qt: 'type' })) });
+  },
+  wsround: () => confirmBox('Start round ' + (S.ws.r + 1) + '? The sheet becomes blank again. Round ' + S.ws.r + ' results are kept for the report.', 'Start round ' + (S.ws.r + 1), () => {
+    const res = {}; Object.keys(S.ws.w).forEach(id => { const x = S.ws.w[id]; res[id] = [x.d ? x.a + 1 : 0, x.f, x.c]; });
+    S.ws.hist.push({ r: S.ws.r, st: S.ws.st, en: Date.now(), res }); if (S.ws.hist.length > 50) S.ws.hist = S.ws.hist.slice(-50);
+    S.ws.r++; S.ws.st = Date.now(); S.ws.w = {}; WSU.fb = null; WSU.open = false; save(); render(); window.scrollTo(0, 0); toast('Round ' + S.ws.r + ' started');
+  }),
+  wsverses: () => { V.sheet = false; openMain('verses'); }
+};
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target || !e.target.classList || !e.target.classList.contains('wsin')) return;
+  e.preventDefault(); wsCheck(e.target.dataset.id);
+});
+function wsEmpty() { return { r: 1, st: Date.now(), w: {}, log: [], hist: [] }; }
+function cleanWs(o) {
+  const s = wsEmpty(); if (!isObj(o)) return s;
+  s.r = fixInt(o.r, 1, 999, 1); s.st = fixInt(o.st, 0, 9e15, Date.now());
+  if (isObj(o.w)) Object.keys(o.w).forEach(id => {
+    const x = o.w[id]; if (!BY[id] || !isObj(x)) return;
+    const d = x.d ? 1 : 0;
+    s.w[id] = { a: fixInt(x.a, 0, 1e5, 0), d, f: d && x.f ? 1 : 0, h: d && (x.h === 't' || x.h === 'k') ? x.h : (d ? 't' : ''), v: x.v ? 1 : 0, c: fixInt(x.c, 0, 1e5, 0), t: fixInt(x.t, 0, 9e15, 0) };
+  });
+  const K = ['ok', 'bad', 'near', 'ky', 'kn', 'cf'];
+  if (Array.isArray(o.log)) s.log = o.log.filter(e => isObj(e) && typeof e.id === 'string' && BY[e.id] && K.indexOf(e.k) >= 0).slice(-4000).map(e => ({ t: fixInt(e.t, 0, 9e15, 0), id: e.id, r: fixInt(e.r, 1, 999, 1), k: e.k, x: strOf(e.x, 200) }));
+  if (Array.isArray(o.hist)) s.hist = o.hist.filter(isObj).slice(-50).map(h => {
+    const res = {}; if (isObj(h.res)) Object.keys(h.res).forEach(id => { const z = h.res[id]; if (BY[id] && Array.isArray(z)) res[id] = [fixInt(z[0], 0, 1e5, 0), z[1] ? 1 : 0, fixInt(z[2], 0, 1e5, 0)]; });
+    return { r: fixInt(h.r, 1, 999, 1), st: fixInt(h.st, 0, 9e15, 0), en: fixInt(h.en, 0, 9e15, 0), res };
+  });
+  return s;
+}
+
+Object.assign(ACT, WS_ACT);
 
 /* ====================== VERSES (Stage 3) ====================== */
 /* Data: mafaheem_verses.json embedded unchanged. Level 1 = strict word for word; Level 2 = word for word with correct English grammar;
@@ -2352,7 +2672,7 @@ document.addEventListener('change', e => {
 });
 
 /*TESTHOOK*/
-if (location.hash === '#mf-selftest') window.__T = { spotItems, spotVerses, spotWords, L, lListOf, lEn, lGo, lStop, lNS, cleanListen, W, BY, VERSES, VBY, D, VLEVELS, qtypes, makeQ, judgeTyped, judgeL1, judgeL2, judgeL3, cleanState, defaults, vStore, dayVerseIds, dayVerseStat, mixedItems, stepStatus, isPhD, vPhd, rec, record, vRecord, vrec, fullMatch, accepted, render, emergency, ACT, getS: () => S, setS: x => { S = x; DM = dayMap(S.days); }, getSES: () => SES, getVS: () => VS, getDM: () => DM, getV: () => V, vTodo };
+if (location.hash === '#mf-selftest') window.__T = { WSV, wsStats, getWSU: () => WSU, spotItems, spotVerses, spotWords, L, lListOf, lEn, lGo, lStop, lNS, cleanListen, W, BY, VERSES, VBY, D, VLEVELS, qtypes, makeQ, judgeTyped, judgeL1, judgeL2, judgeL3, cleanState, defaults, vStore, dayVerseIds, dayVerseStat, mixedItems, stepStatus, isPhD, vPhd, rec, record, vRecord, vrec, fullMatch, accepted, render, emergency, ACT, getS: () => S, setS: x => { S = x; DM = dayMap(S.days); }, getSES: () => SES, getVS: () => VS, getDM: () => DM, getV: () => V, vTodo };
 /*ENDTESTHOOK*/
 /* ====================== START ====================== */
 (function init() {
