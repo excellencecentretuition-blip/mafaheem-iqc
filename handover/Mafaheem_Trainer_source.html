@@ -160,6 +160,26 @@ mark.wsmk{background:var(--goldbg);color:var(--ink);border-radius:6px;padding:0 
 .sgcover{border-left:4px solid var(--gold)}
 .fdhow{padding-left:20px;margin:6px 0}.fdhow li{margin:5px 0}
 @media print{header.top,.nav,.noprint,#toast{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.sgt th{background:#eee}#app{padding-bottom:0}}
+.coachon .nav{display:none}.coachon #app{padding-bottom:96px}
+.cotop{margin-bottom:10px}.cotop .grow b{font-size:15px}
+.cobar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);max-width:760px;margin:0 auto}
+.cobar .btn{flex:1;min-height:52px;font-size:16px;margin:0;width:auto}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.cocard h2{margin-top:0}.coteach p{font-size:16px;line-height:1.6}
+.coar{font-size:54px;text-align:center;line-height:1.6;margin:6px 0}
+.cotw{font-family:var(--ar);font-size:40px;text-align:center;line-height:1.7}.cotw.big{font-size:60px}
+.co-f{color:#2563eb}.co-a{color:#16a34a}.co-l{color:#ea580c}.co-x{color:#dc2626}
+b.co-f,b.co-a,b.co-l{font-size:20px}
+.cochips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px;direction:rtl}
+.cochip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--card);direction:ltr}
+.cochip .ar{font-size:17px}.co-bf{border-color:#2563eb}.co-ba{border-color:#16a34a}.co-bl{border-color:#ea580c}.co-bx{border-color:#dc2626}
+.cobook{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0}.cobook div{font-weight:700;font-size:17px}
+.cofb{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}.cofb.bad{background:var(--badbg)}.cofb.ok{background:var(--okbg,var(--soft));color:var(--ok);font-weight:700}
+.codots{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 10px}.codots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.codots i.d{background:var(--ok)}.codots i.c{background:var(--pri)}.codots i.m{outline:1.5px solid var(--gold)}
+.cocont{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:18px;padding:18px;margin-bottom:14px;background:var(--pri);color:#fff;cursor:pointer;text-align:left;font:inherit;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.cocont-i{font-size:28px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.cocont-t{display:flex;flex-direction:column;gap:2px}.cocont-t b{font-size:19px}.cocont-t span{font-size:13px;opacity:.9}
+.center{text-align:center}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:grid;place-items:center;padding:20px}
 .modal .box{background:var(--card);border-radius:18px;padding:18px;max-width:420px;width:100%}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
@@ -325,7 +345,7 @@ W.forEach(w => { w.unsafe = (w.check || []).some(c => !OKCHECK.test(c)); w.rootQ
 /* ====================== STORAGE ====================== */
 const KEY = 'mafaheem_trainer_v1';
 let storageOK = true;
-function defaults() { return { v: 1, days: 10, day: 1, theme: 'auto', sd: {}, plan: {}, seen: {}, prog: {}, log: [], notes: [], acc: {}, best: {}, qs: {}, imported: false, vp: {}, vp2: {}, vp3: {}, vlog: [], vlevel: 1, listen: cleanListen(null), mlog: [], fd: { c: {} }, ws: wsEmpty(), wr: Object.assign(wsEmpty(), { ids: [], src: '' }) }; }
+function defaults() { return { v: 1, days: 10, day: 1, theme: 'auto', sd: {}, plan: {}, seen: {}, prog: {}, log: [], notes: [], acc: {}, best: {}, qs: {}, imported: false, vp: {}, vp2: {}, vp3: {}, vlog: [], vlevel: 1, listen: cleanListen(null), mlog: [], fd: { c: {} }, coach: cleanCoach(null), ws: wsEmpty(), wr: Object.assign(wsEmpty(), { ids: [], src: '' }) }; }
 /* ---- validation of saved progress (read from the browser at start-up, and from a restored backup file) ---- */
 const THEMES = ['auto', 'light', 'dark'];
 const QTS = ['type', 'pick', 'rev', 'who', 'when', 'form', 'make', 'gender', 'number', 'plural', 'pkind', 'pperson', 'root', 'fam'];
@@ -366,6 +386,7 @@ function cleanState(o, strict) {
     if ('ws' in o && !isObj(o.ws)) return null;
     if ('wr' in o && !isObj(o.wr)) return null;
     if ('fd' in o && !isObj(o.fd)) return null;
+    if ('coach' in o && !isObj(o.coach)) return null;
   }
   const s = defaults();
   s.days = fixInt(o.days, 3, 32, 10); s.day = fixInt(o.day, 1, s.days, 1);
@@ -403,6 +424,7 @@ function cleanState(o, strict) {
   s.ws = cleanWs(o.ws); /* word sheet */
   s.wr = cleanWr(o.wr); /* recheck sheet of first-try ✓ words */
   s.fd = cleanFd(o.fd); /* form detective accuracy */
+  s.coach = cleanCoach(o.coach); /* form coach: the one study stream */
   if (Array.isArray(o.mlog)) { /* detailed record of verse mistakes (what was typed, what was wrong) */
     const wl = a => Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, 20).map(x => x.slice(0, 40)) : [];
     s.mlog = o.mlog.filter(e => isObj(e) && typeof e.id === 'string' && VBY[e.id]).slice(-2500).map(e => ({ t: fixInt(e.t, 0, 9e15, 0), id: e.id, l: fixInt(e.l, 1, 3, 1), s: fixInt(e.s, 0, 100, 0), h: e.h === true, x: strOf(e.x, 500), m: wl(e.m), e: wl(e.e), o: wl(e.o), r: wl(e.r), n: wl(e.n), g: wl(e.g), ng: e.ng === true, cp: strOf(e.cp, 200), src: strOf(e.src, 20) }));
@@ -1179,7 +1201,7 @@ function finishSession() {
 
 /* ====================== UI ====================== */
 const APP = $('#app');
-let V = { tab: 'today', detail: null, more: false, guide: false, listen: false, sheet: false, study: false, fd: null, lesson: 1, q: '', scope: 'today', vbook: 1, vlesson: 1 };
+let V = { tab: 'today', detail: null, more: false, guide: false, listen: false, sheet: false, study: false, fd: null, coach: null, lesson: 1, q: '', scope: 'today', vbook: 1, vlesson: 1 };
 let DECK = null;
 function applyTheme() { document.documentElement.setAttribute('data-theme', S.theme || 'auto'); }
 function toast(msg) { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
@@ -1218,6 +1240,7 @@ function viewToday() {
   const allDone = st.learn.done && st.quiz.done && st.review.done && st.verses.done && st.test.done;
   let h = '<div class="card"><div class="row"><div class="grow"><div class="muted small">Your plan</div><div style="font-size:26px;font-weight:800;color:var(--pri)">Day ' + d + ' <span class="muted" style="font-weight:500;font-size:16px">of ' + N + '</span></div><div class="muted">' + esc(dayLessons(d)) + ' · ' + nw.length + ' new words</div></div>' +
     '<div class="row"><button class="iconbtn" data-act="day" data-arg="-1" aria-label="Previous day"' + (d <= 1 ? ' disabled' : '') + '>‹</button><button class="iconbtn" data-act="day" data-arg="1" aria-label="Next day"' + (d >= N ? ' disabled' : '') + '>›</button></div></div>';
+  h = coContinueCard() + h;
   h += '<div class="mt"><div class="row small"><span class="grow">Mastered up to today</span><b>' + cu.m + ' / ' + cu.n + '</b></div>' + bar(cu.m, cu.n, 'ok') + '<div class="row small mt"><span class="grow">PhD Mastered up to today</span><b>' + cu.p + ' / ' + cu.n + '</b></div>' + bar(cu.p, cu.n, 'phd') + '</div></div>';
   const mk = (n, key, title, desc, s, label) => '<div class="step' + (s.done ? ' done' : '') + '"><div class="n">' + (s.done ? '✓' : n) + '</div><div class="t"><b>' + title + '</b><span class="muted small">' + desc + '</span></div><button class="btn sm ' + (s.done ? 'ghost' : 'pri') + '" data-act="' + key + '"' + (s.na ? ' disabled' : '') + '>' + label + '</button></div>';
   h += '<div class="card"><h2>Today\'s steps</h2>';
@@ -1237,6 +1260,8 @@ function viewToday() {
 /* ---------- Learn ---------- */
 function plain(s) { return s.replace(/[ً-ٰٟۖ-ۭ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ی/g, 'ي').replace(/ک/g, 'ك').replace(/ى/g, 'ي'); }
 function viewLearn() {
+  document.body.classList.toggle('coachon', !!(V.coach && !V.detail));
+  if (V.coach && !V.detail) return viewCoach();
   if (V.study && !V.detail) return viewStudy();
   if (V.fd && !V.detail) return viewFD();
   if (V.sheet && !V.detail) return viewSheet();
@@ -1256,6 +1281,7 @@ function vParkBar() {
 function viewLearnList() {
   const wst = wsStats();
   let h = '<div class="card"><div class="step"><div class="t"><b>📋 Word sheet</b><span class="muted small">All ' + W.length + ' words in one list, like Excel · Round ' + S.ws.r + ' · ' + wst.done + ' / ' + W.length + ' done' + (wst.first ? ' · ' + wst.first + ' ✓ first try' : '') + '</span></div><button class="btn sm pri" data-act="wsopen">Open</button></div></div>';
+  h = coContinueCard() + h;
   h += '<div class="card" style="border-left:4px solid var(--gold)"><div class="step"><div class="t"><b>📘 My report and study guide</b><span class="muted small">12 Dec 2026 · what I miss, the rules to fix it, They / They all, my plan in order</span></div><button class="btn sm pri" data-act="study">Read</button></div>' +
     '<div class="step"><div class="t"><b>🔍 Form detective</b><span class="muted small">Spot the verb form (command, past, passive, لَمْ…) and see how to spot it</span></div><button class="btn sm" data-act="fdopen">Open</button></div>' +
     ((wsFirstIds().length || S.wr.ids.length) ? '<div class="step"><div class="t"><b>🔁 Recheck my ✓ words</b><span class="muted small">' + (S.wr.ids.length || wsFirstIds().length) + ' words I got right on the first try · type them again</span></div><button class="btn sm" data-act="wsrecheck">Open</button></div>' : '') + '</div>';
@@ -1468,7 +1494,7 @@ function renderMain() {
   if (!V.guide && !V.more && V.tab === 'learn' && !V.detail) { const q = $('#lq'); if (q) q.addEventListener('input', e => { V.q = e.target.value; const pos = e.target.selectionStart; render(); const q2 = $('#lq'); if (q2) { q2.focus(); q2.setSelectionRange(pos, pos); } }); }
   const rf = $('#restoreFile'); if (rf) rf.addEventListener('change', restoreFile);
 }
-function openMain(tab) { V.sheet = false; WSK = 'ws'; V.study = false; V.fd = null; { const m = document.getElementById('wsmodal'); if (m) m.remove(); } V.listen = false; SES = null; DECK = null; VS = null; VPARK = null; V.tab = tab; V.detail = null; V.more = false; V.guide = false; render(); window.scrollTo(0, 0); }
+function openMain(tab) { V.coach = null; document.body.classList.remove('coachon'); V.sheet = false; WSK = 'ws'; V.study = false; V.fd = null; { const m = document.getElementById('wsmodal'); if (m) m.remove(); } V.listen = false; SES = null; DECK = null; VS = null; VPARK = null; V.tab = tab; V.detail = null; V.more = false; V.guide = false; render(); window.scrollTo(0, 0); }
 
 /* ====================== ACTIONS ====================== */
 function stepSession(kind) {
@@ -1539,6 +1565,7 @@ const ACT = {
     const WSLAB = { ok: 'typed – right', bad: 'typed – not right', near: 'typed – one letter off (not right)', ky: 'I know – I was correct', kn: 'I know – I was wrong', cf: 'I have confusion' };
     S.ws.log.forEach(e => { const w = BY[e.id]; if (!w) return; rows.push([dt(e.t), 'Word sheet (round ' + e.r + ')', e.id, w.book, w.lesson, WSLAB[e.k], w.ar, w.en, e.x, '', '', '', '', '', '', '', '', '', '', 'word sheet', (S.ws.w[e.id] && e.r === S.ws.r) ? S.ws.w[e.id].a : ''].map(q).join(',')); });
     S.wr.log.forEach(e => { const w = BY[e.id]; if (!w) return; rows.push([dt(e.t), 'Recheck ✓ words (round ' + e.r + ')', e.id, w.book, w.lesson, WSLAB[e.k], w.ar, w.en, e.x, '', '', '', '', '', '', '', '', '', '', 'word sheet', (S.wr.w[e.id] && e.r === S.wr.r) ? S.wr.w[e.id].a : ''].map(q).join(',')); });
+    S.coach.log.forEach(e => { if (e.k === 'right' || e.k === 'exam_ok') return; const w = BY[e.id], v = VBY[e.v]; if (!w && !v) return; rows.push([dt(e.t), 'Form coach – ' + (e.u ? 'form ' + e.u + ' ' + CO_U[e.u].s : 'exam'), e.id || e.v, w ? w.book : v.book, w ? w.lesson : v.lesson, e.k + (e.ph === 'v' ? ' (verse step)' : e.ph === 'x' || e.ph === 'xv' ? ' (exam check)' : ''), w ? w.ar : vRef(v), w ? w.en : v.en, e.x, '', '', '', '', '', '', '', '', '', '', 'form coach', ''].map(q).join(',')); });
     if (rows.length < 2) { toast('No mistakes recorded yet. Practise first.'); return; }
     const blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }), u = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = u; a.download = 'mafaheem_mistakes_' + todayStr() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); toast('Mistakes sheet saved (' + (rows.length - 1) + ' rows)');
@@ -2042,7 +2069,7 @@ function cleanFd(o) { /* runs at start-up, before FD_CAT exists: keep its own ke
   const s = { c: {} }; if (isObj(o) && isObj(o.c)) ['past', 'present', 'command', 'forbid', 'lam', 'lan', 'lam_amr', 'neg', 'cond', 'pass_past', 'pass_pres'].forEach(k => { const z = o.c[k]; if (Array.isArray(z)) { const t = fixInt(z[1], 0, 1e6, 0); s.c[k] = [Math.min(fixInt(z[0], 0, 1e6, 0), t), t]; } }); return s; }
 
 /* ====================== STUDY GUIDE (report of 12 Dec 2026) ====================== */
-const STUDY_GUIDE = "<div class=\"card sgcover\">\n<h2 style=\"margin-top:0\">📘 My report and study guide<\/h2>\n<p class=\"muted\" style=\"margin:0\">12 December 2026 · from Word sheet round 1 (all 792 words) · goal: words in 3 days, then the verses<\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>1. Where I stand<\/h2>\n<table class=\"sgt\">\n<tr><th><\/th><th>Words<\/th><th>✓ First try<\/th><th>Not yet right<\/th><\/tr>\n<tr><td>Book 1<\/td><td>248<\/td><td>183 (74%)<\/td><td>8<\/td><\/tr>\n<tr><td>Book 2<\/td><td>211<\/td><td>122 (58%)<\/td><td>52<\/td><\/tr>\n<tr><td>Book 3<\/td><td>333<\/td><td>165 (50%)<\/td><td><b>128<\/b><\/td><\/tr>\n<tr><td><b>All<\/b><\/td><td>792<\/td><td><b>470 (59%)<\/b><\/td><td><b>188<\/b><\/td><\/tr>\n<\/table>\n<p><b>Which kinds of words I miss<\/b> (✓ first try):<\/p>\n<table class=\"sgt\">\n<tr><td>Particles and pronouns<\/td><td>78%<\/td><\/tr>\n<tr><td>Nouns and adjectives<\/td><td>68%<\/td><\/tr>\n<tr><td>Plural nouns (‑ūn / ‑īn)<\/td><td>48%<\/td><\/tr>\n<tr><td>Commands (do! / don't!)<\/td><td>47%<\/td><\/tr>\n<tr><td>Verbs: He / She / It<\/td><td>45%<\/td><\/tr>\n<tr><td>Verbs: They<\/td><td>42%<\/td><\/tr>\n<tr><td>Passive (was done / be done)<\/td><td>25%<\/td><\/tr>\n<tr><td>لَمْ / لَنْ / فَلْ + verb<\/td><td>20%<\/td><\/tr>\n<\/table>\n<p class=\"sgkey\">I mostly know the <b>root meaning<\/b>. I lose marks on the <b>form<\/b>: who is doing it, when, command or passive. Forms follow a few fixed rules, so learning about 8 rules fixes around 150 words at once, and my verses too.<\/p>\n<p>523 of my 604 right answers were <b>\"I know\"<\/b>; only 81 were typed. The exam is written, and the ‑s, \"all\" and tense slips only show up when I type. <b>From now on I type.<\/b><\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>2. \"They\" or \"They all\"? (the book's rule)<\/h2>\n<p><b>Why the book writes \"all\":<\/b> Arabic has three numbers, and English \"they\" has only one. The book adds \"all\" to show the <b>plural (3 or more)<\/b>, not two people. But it doesn't do this every time.<\/p>\n<table class=\"sgt\">\n<tr><th>Arabic<\/th><th>English<\/th><th>Example<\/th><\/tr>\n<tr><td>plural, 3 or more (ـُونَ / ـُوا)<\/td><td><b>They all<\/b><\/td><td><span class=\"sga\">يُؤْمِنُونَ<\/span> They all believe<\/td><\/tr>\n<tr><td>dual, 2 people (ـَانِ / ـَا)<\/td><td>They (two)<\/td><td><span class=\"sga\">هُمَا<\/span> Those two<\/td><\/tr>\n<tr><td>one person<\/td><td>He / She<\/td><td><span class=\"sga\">يُؤْمِنُ<\/span> (He) believes<\/td><\/tr>\n<\/table>\n<p><b>\"You\" is always consistent:<\/b> one person = \"You\", more than one = \"You all\". No exceptions.<\/p>\n<p><b>\"They\" follows the lesson.<\/b> This is the pattern to learn:<\/p>\n<table class=\"sgt\">\n<tr><th>Lessons<\/th><th>The book writes<\/th><th>Exceptions (only 4)<\/th><\/tr>\n<tr><td><b>1–5<\/b><\/td><td><b>They<\/b><\/td><td>none (<span class=\"sga\">يَتَفَكَّرُونَ، يَعْقِلُونَ، آمَنُوا، جَاءُوا بِ<\/span>)<\/td><\/tr>\n<tr><td><b>6–20<\/b><\/td><td><b>They all<\/b><\/td><td><span class=\"sga\">قَالُوا<\/span> They said (L12) · <span class=\"sga\">خَسِرُوا<\/span> (They) ruined (L17) · <span class=\"sga\">اِتَّقَوْا<\/span> They became God wary (L18)<\/td><\/tr>\n<tr><td><b>21–32<\/b><\/td><td><b>They<\/b><\/td><td><span class=\"sga\">يَكْذِبُونَ<\/span> They all deny (L27)<\/td><\/tr>\n<\/table>\n<p><b>Hooks for the 4 exceptions:<\/b><\/p>\n<ul>\n<li><span class=\"sga\">قَالُوا<\/span> \"They said\": the most common phrase in the Qur'an, kept short.<\/li>\n<li><span class=\"sga\">خَسِرُوا<\/span> \"(They) ruined\": the book even puts \"They\" in brackets.<\/li>\n<li><span class=\"sga\">اِتَّقَوْا<\/span> \"They became God wary\": written in the Book 3 style (\"became\"), so no \"all\", like Book 3.<\/li>\n<li><span class=\"sga\">يَكْذِبُونَ<\/span> \"They all deny\": think \"they are <b>all<\/b> liars\" (the hypocrites in 2:10).<\/li>\n<\/ul>\n<p class=\"sgkey\"><b>The verses do NOT follow this pattern.<\/b> I checked every \"They\" verb against its verses:\n<br>• <b>Plain \"they\" is usual<\/b> in verse translations, even for words the list writes as \"They all\" (<span class=\"sga\">كَفَرُوا، يَعْبُدُونَ، كَذَّبُوا<\/span>).\n<br>• <b>\"They all\" appears in only about 15 verses<\/b>, and it depends on the verse, not on the word (e.g. 2:213, 38:29, 5:66, 9:71, 6:82, 24:55, 6:51). In 9:71 even Book 3's <span class=\"sga\">يَأْمُرُونَ<\/span> becomes \"they all enjoin\".\n<br>• <b>Many verses have no \"they\" at all:<\/b> after <span class=\"sga\">الَّذِينَ<\/span> the verse says <b>\"those who believed / who did / who strived\"<\/b>, not \"they believed\".<\/p>\n<p><b>Two rules for the exam:<\/b><\/p>\n<ol>\n<li><b>Word questions:<\/b> the lesson pattern above (1–5 They · 6–20 They all · 21–32 They, plus the 4 exceptions).<\/li>\n<li><b>Verse questions:<\/b> that verse's own translation, learned verse by verse. <span class=\"sga\">الَّذِينَ<\/span> + verb = <b>\"those who …\"<\/b>, never \"they\".<\/li>\n<\/ol>\n<p>My only \"all\" losses were Lesson 21–32 words where I added \"all\": <span class=\"sga\">يَقُولُونَ<\/span> They say, <span class=\"sga\">يُقَاتِلُونَ<\/span> They fight, <span class=\"sga\">يُشْرِكُونَ<\/span> They ascribe partners.<\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>3. Rule A: who is doing it<\/h2>\n<table class=\"sgt\">\n<tr><th><\/th><th>Present / future (يَفْعَلُ)<\/th><th>Past (فَعَلَ)<\/th><\/tr>\n<tr><td>He<\/td><td><span class=\"sga\"><b>يَـ<\/b>ـفْعَلُ<\/span><\/td><td><span class=\"sga\">فَعَلَ<\/span> (nothing added)<\/td><\/tr>\n<tr><td>She / it<\/td><td><span class=\"sga\"><b>تَـ<\/b>ـفْعَلُ<\/span><\/td><td><span class=\"sga\">فَعَلَ<b>تْ<\/b><\/span><\/td><\/tr>\n<tr><td>You (one)<\/td><td><span class=\"sga\"><b>تَـ<\/b>ـفْعَلُ<\/span><\/td><td><span class=\"sga\">فَعَلْ<b>تَ<\/b><\/span><\/td><\/tr>\n<tr><td>You all<\/td><td><span class=\"sga\"><b>تَـ<\/b>ـفْعَلُ<b>ونَ<\/b><\/span><\/td><td><span class=\"sga\">فَعَلْ<b>تُمْ<\/b><\/span><\/td><\/tr>\n<tr><td>I<\/td><td><span class=\"sga\"><b>أَ<\/b>فْعَلُ<\/span><\/td><td><span class=\"sga\">فَعَلْ<b>تُ<\/b><\/span><\/td><\/tr>\n<tr><td>We<\/td><td><span class=\"sga\"><b>نَـ<\/b>ـفْعَلُ<\/span><\/td><td><span class=\"sga\">فَعَلْ<b>نَا<\/b><\/span><\/td><\/tr>\n<tr><td>They<\/td><td><span class=\"sga\"><b>يَـ<\/b>ـفْعَلُ<b>ونَ<\/b><\/span><\/td><td><span class=\"sga\">فَعَلُ<b>وا<\/b><\/span><\/td><\/tr>\n<\/table>\n<p><b>My slips:<\/b><\/p>\n<ul>\n<li><span class=\"sga\">كُنْتَ<\/span>: I wrote \"she was\". <b>ـْتَ = you<\/b>; \"she\" is <b>ـَتْ<\/b>.<\/li>\n<li><span class=\"sga\">يَتَذَكَّرُونَ<\/span>: I wrote \"you all\". It starts with <b>يَـ<\/b>, so it is <b>they<\/b>.<\/li>\n<li><span class=\"sga\">يُؤْمِنُ<\/span>: I wrote \"they believe\". There is no ونَ, so it is <b>(He) believes<\/b>.<\/li>\n<li><span class=\"sga\">اِسْتَكْبَرْتَ<\/span>: I wrote \"you all be proud\". It is ـتَ, one person, past: <b>You acted arrogantly<\/b>.<\/li>\n<li><span class=\"sga\">آمَنَ<\/span>: I wrote \"they believed\". There is no وا: <b>(He) believed<\/b>.<\/li>\n<\/ul>\n<\/div>\n\n<div class=\"card\">\n<h2>4. Rule B: command or past \"they\"? (both end in ـُوا)<\/h2>\n<p class=\"sgkey\"><b>Step 1, look at the start.<\/b> A short past verb starts with a <b>fatha on the first root letter<\/b> (<span class=\"sga\">عَمِلُوا، خَسِرُوا، قَالُوا، كَفَرُوا<\/span>) → past \"They …ed\". Its command starts with <b>اِ / اُ<\/b> or a <b>damma<\/b> (<span class=\"sga\">اِعْمَلُوا، اِعْلَمُوا، اُذْكُرُوا، قُولُوا، خُذُوا<\/span>) → command.<br><b>Step 2, only for longer verbs<\/b> (they start with <span class=\"sga\">اِ / أَ / آ<\/span> or have an extra letter, so Step 1 can't tell): look at the letter just <b>before the last root letter<\/b>. An <b>i‑sound<\/b> (ِ or ي) means a <b>command<\/b>; an <b>a‑sound<\/b> (َ or ا) means <b>past<\/b>.<br>Why: in a short past verb the middle vowel can be a, i or u (<span class=\"sga\">فَعَلَ / فَعِلَ / فَعُلَ<\/span>): <span class=\"sga\">كَفَرُوا<\/span> but <span class=\"sga\">عَمِلُوا<\/span>. So for short verbs the middle vowel tells me nothing; the start does.<br>A present verb always starts with يَـ / تَـ and ends in ونَ, so it is neither.<\/p>\n<table class=\"sgt\">\n<tr><th>Command (Imperative)<\/th><th>Past \"they\"<\/th><\/tr>\n<tr><td><span class=\"sga\">آمِنُوا<\/span> You all believe<\/td><td><span class=\"sga\">آمَنُوا<\/span> They believed<\/td><\/tr>\n<tr><td><span class=\"sga\">اَقِيمُوا<\/span> You all establish<\/td><td><span class=\"sga\">اَقَامُوا<\/span> They all established<\/td><\/tr>\n<tr><td><span class=\"sga\">اِتَّبِعُوا<\/span> You all follow<\/td><td><span class=\"sga\">اِتَّبَعُوا<\/span> They all followed<\/td><\/tr>\n<tr><td><span class=\"sga\">اِسْتَجِيبُوا<\/span> You all answer<\/td><td><span class=\"sga\">اِسْتَكْبَرُوا<\/span> They all be proud<\/td><\/tr>\n<tr><td><span class=\"sga\">سَابِقُوا<\/span> You all take lead<\/td><td><span class=\"sga\">اِتَّخَذُوا<\/span> They all took<\/td><\/tr>\n<tr><td><span class=\"sga\">اِتَّقُوا<\/span> You all be wary<\/td><td><span class=\"sga\">اِتَّقَوْا<\/span> They became God wary<\/td><\/tr>\n<tr><td><span class=\"sga\">آتُوا<\/span> You all give<\/td><td>(I wrote \"they came\" for it)<\/td><\/tr>\n<\/table>\n<ul>\n<li>Short commands start with a <b>damma<\/b>: <span class=\"sga\">قُولُوا<\/span> You all say, <span class=\"sga\">خُذُوا<\/span> You all take (I wrote \"they all took\").<\/li>\n<li>A command to <b>one<\/b> person has no ending (sukun): <span class=\"sga\">قُلْ، سَبِّحْ، بَشِّرْ، اَنْذِرْ، تَوَكَّلْ، اِسْتَغْفِرْ<\/span> → \"You … (Imperative)\".<\/li>\n<li>Two to just memorise: <span class=\"sga\">تَزَوَّدُوا<\/span> You all take provisions (a command) · <span class=\"sga\">تَوَلَّوْا<\/span> has both meanings in the book.<\/li>\n<\/ul>\n<\/div>\n\n<div class=\"card\">\n<h2>5. Rule C: the small word in front of a verb<\/h2>\n<table class=\"sgt\">\n<tr><th>In front<\/th><th>Meaning<\/th><th>My slip<\/th><\/tr>\n<tr><td><span class=\"sga\">لَمْ<\/span> + verb<\/td><td><b>did not<\/b> (past!)<\/td><td><span class=\"sga\">لَمْ يَحْكُمْ<\/span> \"he must judge\" · <span class=\"sga\">لَمْ يُؤْمِنْ<\/span> \"he do not believe\" · <span class=\"sga\">لَمْ يَرْتَابُوا<\/span> \"they all do not doubt\"<\/td><\/tr>\n<tr><td><span class=\"sga\">لَنْ<\/span> + verb<\/td><td>will not / will never<\/td><td><span class=\"sga\">لَنْ تَنْفَعَ<\/span> (She/it) will not avail<\/td><\/tr>\n<tr><td><span class=\"sga\">لَا تَـ…وا<\/span><\/td><td>You all do not … (a command)<\/td><td><span class=\"sga\">لَا تَتَّخِذُوا، لَا تُبْطِلُوا، لَا تَقْرَبُوا<\/span><\/td><\/tr>\n<tr><td><span class=\"sga\">لَا يَـ…<\/span><\/td><td>does not<\/td><td><span class=\"sga\">لَا يَحْسَبَنَّ<\/span> \"they all do not take\" (the book: (He) does not suppose at all)<\/td><\/tr>\n<tr><td><span class=\"sga\">وَلْ / فَلْ<\/span> + verb<\/td><td>must / should / let him<\/td><td><span class=\"sga\">وَلْيَحْكُمْ<\/span> = And (He) must judge. I mixed it up with <span class=\"sga\">لَمْ يَحْكُمْ<\/span><\/td><\/tr>\n<tr><td><span class=\"sga\">لِـ<\/span> + verb<\/td><td>so that<\/td><td><span class=\"sga\">لِيَزْدَادُوا<\/span> \"it to be increased\" (the book: So that they increase)<\/td><\/tr>\n<tr><td><span class=\"sga\">مَا كَانَ / لَمْ يَكُنْ<\/span><\/td><td>was not / is not<\/td><td><\/td><\/tr>\n<\/table>\n<\/div>\n\n<div class=\"card\">\n<h2>6. Rule D: passive (was done / be done)<\/h2>\n<ul>\n<li><b>Past passive:<\/b> a damma on the first letter and a kasra before the last: <span class=\"sga\">أُنْزِلَ، كُتِبَ، اُوتُوا، اُزْلِفَتْ<\/span> (and <span class=\"sga\">قِيلَ<\/span>).<\/li>\n<li><b>Present passive:<\/b> يُـ / تُـ with a <b>fatha<\/b> before the last letter: <span class=\"sga\">يُطَاعُ، يُشْرَكَ، تُجْزَى، يُحْشَرُوا، تُرْجَعُونَ<\/span>.<\/li>\n<li><b>Key pair:<\/b> <span class=\"sga\">يُشْرِكُونَ<\/span> (kasra) = They ascribe partners · <span class=\"sga\">يُشْرَكَ بِهِ<\/span> (fatha) = Partner be ascribed to him. I wrote \"he ascribe partner\".<\/li>\n<li>My slips: <span class=\"sga\">يُطَاعُ<\/span> \"he obeys\" (the book: (He) to be obeyed) · <span class=\"sga\">أُنْزِلَ<\/span> \"we have sent\" · <span class=\"sga\">اُوتُوا<\/span> \"we gave\" (the book: They were given).<\/li>\n<\/ul>\n<\/div>\n\n<div class=\"card\">\n<h2>7. Rule E: \"making someone do it\" (أَفْعَلَ / يُفْعِلُ)<\/h2>\n<table class=\"sgt\">\n<tr><th>Doing it myself<\/th><th>Making others do it<\/th><\/tr>\n<tr><td>enter<\/td><td><span class=\"sga\">يُدْخِلُ<\/span> (He) will admit (I wrote \"he enters\") · <span class=\"sga\">نُدْخِلُ<\/span> We admit (I wrote \"we will enter\")<\/td><\/tr>\n<tr><td><span class=\"sga\">ضَلَّ<\/span> (He) went astray (I wrote \"led astray\") · <span class=\"sga\">ضَلُّوا<\/span> They are misled<\/td><td><span class=\"sga\">يُضِلُّ<\/span> (He) leads astray<\/td><\/tr>\n<tr><td><span class=\"sga\">نَسُوا<\/span> They forgot<\/td><td><span class=\"sga\">اَنْسَى<\/span> (He) made them forget<\/td><\/tr>\n<\/table>\n<p class=\"sgkey\"><b>One family card:<\/b> <span class=\"sga\">أَتَى<\/span> (He) came · <span class=\"sga\">يَأْتِي<\/span> (He) will come · <span class=\"sga\">آتَى<\/span> (He) gave · <span class=\"sga\">يُؤْتِي<\/span> (He) gives · <span class=\"sga\">آتُوا<\/span> You all give · <span class=\"sga\">أُوتُوا<\/span> They were given.<br>I mixed up all of these: <span class=\"sga\">أَتَى<\/span> \"he gave\", <span class=\"sga\">آتَى<\/span> \"I give\", <span class=\"sga\">آتُوا<\/span> \"they came\", <span class=\"sga\">اُوتُوا<\/span> \"we gave\".<\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>8. Rule F: noun or verb?<\/h2>\n<ul>\n<li><b>مُـ…ونَ / ينَ and فَاعِلُونَ are nouns<\/b> (\"‑ers / ones\"), never \"they …\":\n<ul>\n<li><span class=\"sga\">كَافِرِينَ<\/span>: I wrote \"they disbelieve\"; it is <b>Disbelievers<\/b>.<\/li>\n<li><span class=\"sga\">مُهْتَدُونَ<\/span>: I wrote \"they are guided\"; it is <b>Rightly guided ones<\/b>.<\/li>\n<li><span class=\"sga\">مُحْضَرُونَ<\/span>: I wrote \"they lost hope\"; it is <b>Those who are brought<\/b>.<\/li>\n<\/ul><\/li>\n<li><b>أَفْعَل used as a noun means \"most / ‑est\":<\/b> <span class=\"sga\">اَتْقَى<\/span> Most God wary (I wrote \"god wary\") · <span class=\"sga\">اَكْرَم<\/span> Noblest.<\/li>\n<li><b>Nouns I turned into verbs:<\/b> <span class=\"sga\">بَشَر<\/span> Human being (\"he gave glad tidings\" is بَشَّرَ) · <span class=\"sga\">حَرَام<\/span> Sacred – Prohibited (\"he forbade\") · <span class=\"sga\">حَلَال<\/span> Permissible (\"he allowed\") · <span class=\"sga\">عَمَل<\/span> Act (\"he act\") · <span class=\"sga\">صِدْق<\/span> Truthfulness (\"truthful\").<\/li>\n<li><b>Verbs I turned into nouns:<\/b> <span class=\"sga\">هَدَى<\/span> (He) guided (\"guidance\") · <span class=\"sga\">قَضَى<\/span> (He) decided (\"judgment\") · <span class=\"sga\">اِمْتَحَنَ<\/span> (He) tested (\"test\").<\/li>\n<\/ul>\n<\/div>\n\n<div class=\"card\">\n<h2>9. Rule G: look‑alike words (it's the letters, not the meaning)<\/h2>\n<table class=\"sgt\">\n<tr><th>I wrote<\/th><th>because it looks like<\/th><\/tr>\n<tr><td><span class=\"sga\">تَعْمَلُونَ<\/span> → \"you know\"<\/td><td><span class=\"sga\">تَعْلَمُونَ<\/span> (م and ل swapped)<\/td><\/tr>\n<tr><td><span class=\"sga\">بَعْث<\/span> → \"some\"<\/td><td><span class=\"sga\">بَعْض<\/span><\/td><\/tr>\n<tr><td><span class=\"sga\">يَحْزَنُونَ<\/span> → \"they disgrace\"<\/td><td><span class=\"sga\">خِزْي<\/span><\/td><\/tr>\n<tr><td><span class=\"sga\">زَاد<\/span> Provision → \"increase\"<\/td><td><span class=\"sga\">زَادَ<\/span> (He) increased<\/td><\/tr>\n<tr><td><span class=\"sga\">اُولِي<\/span> → \"nearest\"<\/td><td><span class=\"sga\">أَوْلَى<\/span><\/td><\/tr>\n<tr><td><span class=\"sga\">مَيِّت / مَوْتَى<\/span> → \"death ones\"<\/td><td>Dead / Dead ones (\"death\" is a different word)<\/td><\/tr>\n<\/table>\n<\/div>\n\n<div class=\"card\">\n<h2>10. Rule H: the book's exact English word (judges accept no synonyms)<\/h2>\n<table class=\"sgt\">\n<tr><th>Arabic<\/th><th>I wrote<\/th><th>The book<\/th><\/tr>\n<tr><td><span class=\"sga\">ظُلْم<\/span><\/td><td>oppression<\/td><td>Injustice<\/td><\/tr>\n<tr><td><span class=\"sga\">اَجْر<\/span><\/td><td>requital<\/td><td>Reward (Requital = <span class=\"sga\">جَزَاء<\/span>)<\/td><\/tr>\n<tr><td><span class=\"sga\">خَوْف<\/span><\/td><td>horror<\/td><td>Fear<\/td><\/tr>\n<tr><td><span class=\"sga\">كَبِير<\/span><\/td><td>large<\/td><td>Great – Big<\/td><\/tr>\n<tr><td><span class=\"sga\">حُدُود<\/span><\/td><td>limits<\/td><td>Bounds / Boundaries<\/td><\/tr>\n<tr><td><span class=\"sga\">مَوْلَى<\/span><\/td><td>guardian<\/td><td>Protector (Guardians = <span class=\"sga\">أَوْلِيَاء<\/span>)<\/td><\/tr>\n<tr><td><span class=\"sga\">قِيَامَة<\/span><\/td><td>judgment<\/td><td>(Day of) Resurrection<\/td><\/tr>\n<tr><td><span class=\"sga\">جَهَنَّم<\/span><\/td><td>hellfire<\/td><td>Hell (Fire – Hellfire = <span class=\"sga\">نَار<\/span>)<\/td><\/tr>\n<tr><td><span class=\"sga\">حَاكِمِينَ<\/span><\/td><td>rulers<\/td><td>Judges<\/td><\/tr>\n<tr><td><span class=\"sga\">تَشْهَدُونَ<\/span><\/td><td>bear witness<\/td><td>You all testify (but <span class=\"sga\">يَشْهَدُ<\/span> = bears witness)<\/td><\/tr>\n<tr><td><span class=\"sga\">شَدِيد<\/span><\/td><td>extreme<\/td><td>Severe<\/td><\/tr>\n<tr><td><span class=\"sga\">يَخْذُلُ<\/span><\/td><td>disgraces<\/td><td>(He) forsakes<\/td><\/tr>\n<tr><td><span class=\"sga\">فَوْز<\/span><\/td><td>high esteem<\/td><td>Success<\/td><\/tr>\n<tr><td><span class=\"sga\">خِزْي<\/span><\/td><td>ruins<\/td><td>Disgrace<\/td><\/tr>\n<tr><td><span class=\"sga\">غُرُور<\/span><\/td><td>proud<\/td><td>Delusion<\/td><\/tr>\n<tr><td><span class=\"sga\">مُشْرِكِينَ<\/span><\/td><td>those who ascribe partners<\/td><td>Polytheists<\/td><\/tr>\n<tr><td><span class=\"sga\">مُصْلِحِينَ<\/span><\/td><td>those who do good<\/td><td>Reformers<\/td><\/tr>\n<\/table>\n<p class=\"sgkey\">Learn them as <b>twins<\/b>, the two Arabic words that share an English idea: <span class=\"sga\">اَجْر / جَزَاء<\/span> · <span class=\"sga\">نَار / جَهَنَّم<\/span> · <span class=\"sga\">مَوْلَى / أَوْلِيَاء<\/span> · <span class=\"sga\">قِيَامَة / بَعْث / السَّاعَة<\/span> (all \"Resurrection\") · <span class=\"sga\">يَشْهَدُ / تَشْهَدُونَ<\/span>.<\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>11. Rule I: will / shall, present / future<\/h2>\n<p>One Arabic form (<span class=\"sga\">يَفْعَلُ<\/span>) means both \"does\" and \"will do\". In Book 3 the book usually gives both (\"He rewards – He will reward\"), so either is right.<\/p>\n<p><b>Only \"will\"<\/b> (no present meaning in the book): <span class=\"sga\">يَأْتِي<\/span> (He) will come · <span class=\"sga\">يَجْمَعُ<\/span> (He) will gather · <span class=\"sga\">يُدْخِلُ<\/span> (He) will admit · <span class=\"sga\">تَجِدُ<\/span> You will find · <span class=\"sga\">تُرْجَعُونَ<\/span> You all will be returned · <span class=\"sga\">يُحْشَرُونَ<\/span> They will be gathered · <span class=\"sga\">اُزْلِفَتْ<\/span> (She/it) will be brought near (past form, future meaning) · <span class=\"sga\">لَنْ تَنْفَعَ<\/span> will not avail · <span class=\"sga\">مَا أَدْرَاكَ<\/span> What will show you.<\/p>\n<p class=\"sgkey\"><b>Only three say \"shall\":<\/b> <span class=\"sga\">يَنْفَعُ<\/span> (He/it) shall benefit · <span class=\"sga\">تُجْزَى<\/span> (She/it) shall be requited · <span class=\"sga\">نَجْعَلُ<\/span> We shall appoint.<br>Hook: \"Nothing <b>shall benefit<\/b>, every soul <b>shall be requited<\/b>, <b>We shall appoint<\/b>.\"<\/p>\n<p><b>My tense slips:<\/b> <span class=\"sga\">تَجْرِي<\/span> \"it flowed\" (it is present: is flowing) · <span class=\"sga\">حَبِطَتْ<\/span> \"it will be ruined\" (it is past) · <span class=\"sga\">يَكْفُرُونَ<\/span> \"they all rejected\" (it is present).<\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>12. Rule J: English grammar slips and pronoun words<\/h2>\n<ul>\n<li><b>he / she / it + s:<\/b> he believe<b>s<\/b>, he lead<b>s<\/b>. <b>they / we / you / I: no s:<\/b> \"they creates\" → they create.<\/li>\n<li><b>No s after do not / did not:<\/b> \"he do not believe\" → he did not believe.<\/li>\n<li><b>Past tense:<\/b> \"he forbades\" → he forbade · \"they loss\" → they lost.<\/li>\n<li><b>Typos also cost marks<\/b> (\"bing\", \"straigjt\", \"bw\"). Read my answer once before pressing Check.<\/li>\n<li><span class=\"sga\">إِيَّاهُ<\/span> Only <b>Him<\/b> · <span class=\"sga\">إِيَّايَ<\/span> Only <b>Me<\/b> (object words; I wrote \"only I\" for both) · <span class=\"sga\">إِيَّاكُمْ<\/span> You (plural), with no \"only\".<\/li>\n<li><span class=\"sga\">ذٰلِكُمْ<\/span> = That. The كُمْ only means it is spoken to a group; I don't translate it.<\/li>\n<li><span class=\"sga\">اَلَّتِي<\/span> is <b>female<\/b> (I wrote \"he who\").<\/li>\n<\/ul>\n<\/div>\n\n<div class=\"card\">\n<h2>13. My plan, in order<\/h2>\n<p><b>The golden order:<\/b> rules first → spot the form → that lesson's words (typing) → <b>that lesson's verses<\/b> while the words are fresh. Verses are optional on Days 1–3; whenever I want to do verses, I do the verses of a lesson whose words I have just finished.<\/p>\n<p><b>Every sitting starts with a 5‑minute warm‑up:<\/b> one set of 🔍 Form detective, \"My weak verbs\".<\/p>\n<table class=\"sgt\">\n<tr><th>When<\/th><th>Do this, in this order<\/th><th>Verses (when I want)<\/th><\/tr>\n<tr><td><b>Day 1, first sitting<\/b><\/td><td>1. Read sections 1–4 (where I stand, They / They all, Rules A and B).<br>2. 🔍 Form detective, \"My weak verbs\": 2 sets, then \"Again with my misses\".<\/td><td>—<\/td><\/tr>\n<tr><td><b>Day 1, second sitting<\/b><\/td><td>3. Read sections 5–8 (Rules C–F).<br>4. 🔍 Form detective, Book 3: 1 set.<br>5. 📋 Word sheet → Lesson 21, 22, 23… <b>not‑yet<\/b> words, typing only (as many lessons as I can, in order).<\/td><td>Level 1 verses of the lessons I just finished<\/td><\/tr>\n<tr><td><b>Day 2, first sitting<\/b><\/td><td>6. Warm‑up. Read sections 9–12 (look‑alikes, the book's exact words, will / shall, grammar).<br>7. 📋 Word sheet: continue Book 3 not‑yet words up to Lesson 32.<\/td><td>Verses of those lessons<\/td><\/tr>\n<tr><td><b>Day 2, second sitting<\/b><\/td><td>8. 📋 Word sheet: Book 2 not‑yet words (Lessons 11–20), then Book 1's 8 words.<br>9. Filter <b>? Confusion<\/b> and <b>Weak (3+ tries)<\/b>: go over each with the guide open.<\/td><td>Verses of Book 2 lessons finished<\/td><\/tr>\n<tr><td><b>Day 3, first sitting<\/b><\/td><td>10. 🔁 Recheck my ✓ words (the 470), typing: Book 1 and Book 2 words.<\/td><td>—<\/td><\/tr>\n<tr><td><b>Day 3, second sitting<\/b><\/td><td>11. 🔁 Recheck: Book 3 words. Anything that slips goes into \"Practise weak words\".<br>12. 🔍 Form detective, \"All verbs\": 2 sets. Aim for 13 / 15 or more.<br>13. Save both reports (Word sheet and Recheck) and send them to Claude.<\/td><td>Any lesson<\/td><\/tr>\n<tr><td><b>Day 4 onwards<\/b><\/td><td><b>Verses<\/b>, Level 1: Book 3 → Book 2 → Book 1. Every day: the 5‑minute warm‑up first, then \"Practise weak words\" for 10 minutes.<br>When Level 1 is steady (85% or more), move to Level 2.<\/td><td>Main work<\/td><\/tr>\n<\/table>\n<p><b>While doing the words, before each verb I ask:<\/b> <i>Who? When? Command, passive or \"did not\"? Which lesson (They or They all)?<\/i> Then I write the meaning.<\/p>\n<p><b>Review:<\/b> on days 1, 3 and 7, use the Weak filter and \"Practise weak words\".<\/p>\n<\/div>\n";
+const STUDY_GUIDE = "<div class=\"card sgcover\">\n<h2 style=\"margin-top:0\">📘 My report and study guide<\/h2>\n<p class=\"muted\" style=\"margin:0\">12 December 2026 · from Word sheet round 1 (all 792 words) · goal: words in 3 days, then the verses<\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>1. Where I stand<\/h2>\n<table class=\"sgt\">\n<tr><th><\/th><th>Words<\/th><th>✓ First try<\/th><th>Not yet right<\/th><\/tr>\n<tr><td>Book 1<\/td><td>248<\/td><td>183 (74%)<\/td><td>8<\/td><\/tr>\n<tr><td>Book 2<\/td><td>211<\/td><td>122 (58%)<\/td><td>52<\/td><\/tr>\n<tr><td>Book 3<\/td><td>333<\/td><td>165 (50%)<\/td><td><b>128<\/b><\/td><\/tr>\n<tr><td><b>All<\/b><\/td><td>792<\/td><td><b>470 (59%)<\/b><\/td><td><b>188<\/b><\/td><\/tr>\n<\/table>\n<p><b>Which kinds of words I miss<\/b> (✓ first try):<\/p>\n<table class=\"sgt\">\n<tr><td>Particles and pronouns<\/td><td>78%<\/td><\/tr>\n<tr><td>Nouns and adjectives<\/td><td>68%<\/td><\/tr>\n<tr><td>Plural nouns (‑ūn / ‑īn)<\/td><td>48%<\/td><\/tr>\n<tr><td>Commands (do! / don't!)<\/td><td>47%<\/td><\/tr>\n<tr><td>Verbs: He / She / It<\/td><td>45%<\/td><\/tr>\n<tr><td>Verbs: They<\/td><td>42%<\/td><\/tr>\n<tr><td>Passive (was done / be done)<\/td><td>25%<\/td><\/tr>\n<tr><td>لَمْ / لَنْ / فَلْ + verb<\/td><td>20%<\/td><\/tr>\n<\/table>\n<p class=\"sgkey\">I mostly know the <b>root meaning<\/b>. I lose marks on the <b>form<\/b>: who is doing it, when, command or passive. Forms follow a few fixed rules, so learning about 8 rules fixes around 150 words at once, and my verses too.<\/p>\n<p>523 of my 604 right answers were <b>\"I know\"<\/b>; only 81 were typed. The exam is written, and the ‑s, \"all\" and tense slips only show up when I type. <b>From now on I type.<\/b><\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>2. \"They\" or \"They all\"? (the book's rule)<\/h2>\n<p><b>Why the book writes \"all\":<\/b> Arabic has three numbers, and English \"they\" has only one. The book adds \"all\" to show the <b>plural (3 or more)<\/b>, not two people. But it doesn't do this every time.<\/p>\n<table class=\"sgt\">\n<tr><th>Arabic<\/th><th>English<\/th><th>Example<\/th><\/tr>\n<tr><td>plural, 3 or more (ـُونَ / ـُوا)<\/td><td><b>They all<\/b><\/td><td><span class=\"sga\">يُؤْمِنُونَ<\/span> They all believe<\/td><\/tr>\n<tr><td>dual, 2 people (ـَانِ / ـَا)<\/td><td>They (two)<\/td><td><span class=\"sga\">هُمَا<\/span> Those two<\/td><\/tr>\n<tr><td>one person<\/td><td>He / She<\/td><td><span class=\"sga\">يُؤْمِنُ<\/span> (He) believes<\/td><\/tr>\n<\/table>\n<p><b>\"You\" is always consistent:<\/b> one person = \"You\", more than one = \"You all\". No exceptions.<\/p>\n<p><b>\"They\" follows the lesson.<\/b> This is the pattern to learn:<\/p>\n<table class=\"sgt\">\n<tr><th>Lessons<\/th><th>The book writes<\/th><th>Exceptions (only 4)<\/th><\/tr>\n<tr><td><b>1–5<\/b><\/td><td><b>They<\/b><\/td><td>none (<span class=\"sga\">يَتَفَكَّرُونَ، يَعْقِلُونَ، آمَنُوا، جَاءُوا بِ<\/span>)<\/td><\/tr>\n<tr><td><b>6–20<\/b><\/td><td><b>They all<\/b><\/td><td><span class=\"sga\">قَالُوا<\/span> They said (L12) · <span class=\"sga\">خَسِرُوا<\/span> (They) ruined (L17) · <span class=\"sga\">اِتَّقَوْا<\/span> They became God wary (L18)<\/td><\/tr>\n<tr><td><b>21–32<\/b><\/td><td><b>They<\/b><\/td><td><span class=\"sga\">يَكْذِبُونَ<\/span> They all deny (L27)<\/td><\/tr>\n<\/table>\n<p><b>Hooks for the 4 exceptions:<\/b><\/p>\n<ul>\n<li><span class=\"sga\">قَالُوا<\/span> \"They said\": the most common phrase in the Qur'an, kept short.<\/li>\n<li><span class=\"sga\">خَسِرُوا<\/span> \"(They) ruined\": the book even puts \"They\" in brackets.<\/li>\n<li><span class=\"sga\">اِتَّقَوْا<\/span> \"They became God wary\": written in the Book 3 style (\"became\"), so no \"all\", like Book 3.<\/li>\n<li><span class=\"sga\">يَكْذِبُونَ<\/span> \"They all deny\": think \"they are <b>all<\/b> liars\" (the hypocrites in 2:10).<\/li>\n<\/ul>\n<p class=\"sgkey\"><b>The verses do NOT follow this pattern.<\/b> I checked every \"They\" verb against its verses:\n<br>• <b>Plain \"they\" is usual<\/b> in verse translations, even for words the list writes as \"They all\" (<span class=\"sga\">كَفَرُوا، يَعْبُدُونَ، كَذَّبُوا<\/span>).\n<br>• <b>\"They all\" appears in only about 15 verses<\/b>, and it depends on the verse, not on the word (e.g. 2:213, 38:29, 5:66, 9:71, 6:82, 24:55, 6:51). In 9:71 even Book 3's <span class=\"sga\">يَأْمُرُونَ<\/span> becomes \"they all enjoin\".\n<br>• <b>Many verses have no \"they\" at all:<\/b> after <span class=\"sga\">الَّذِينَ<\/span> the verse says <b>\"those who believed / who did / who strived\"<\/b>, not \"they believed\".<\/p>\n<p><b>Two rules for the exam:<\/b><\/p>\n<ol>\n<li><b>Word questions:<\/b> the lesson pattern above (1–5 They · 6–20 They all · 21–32 They, plus the 4 exceptions).<\/li>\n<li><b>Verse questions:<\/b> that verse's own translation, learned verse by verse. <span class=\"sga\">الَّذِينَ<\/span> + verb = <b>\"those who …\"<\/b>, never \"they\".<\/li>\n<\/ol>\n<p>My only \"all\" losses were Lesson 21–32 words where I added \"all\": <span class=\"sga\">يَقُولُونَ<\/span> They say, <span class=\"sga\">يُقَاتِلُونَ<\/span> They fight, <span class=\"sga\">يُشْرِكُونَ<\/span> They ascribe partners.<\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>3. Rule A: who is doing it<\/h2>\n<table class=\"sgt\">\n<tr><th><\/th><th>Present / future (يَفْعَلُ)<\/th><th>Past (فَعَلَ)<\/th><\/tr>\n<tr><td>He<\/td><td><span class=\"sga\"><b>يَـ<\/b>ـفْعَلُ<\/span><\/td><td><span class=\"sga\">فَعَلَ<\/span> (nothing added)<\/td><\/tr>\n<tr><td>She / it<\/td><td><span class=\"sga\"><b>تَـ<\/b>ـفْعَلُ<\/span><\/td><td><span class=\"sga\">فَعَلَ<b>تْ<\/b><\/span><\/td><\/tr>\n<tr><td>You (one)<\/td><td><span class=\"sga\"><b>تَـ<\/b>ـفْعَلُ<\/span><\/td><td><span class=\"sga\">فَعَلْ<b>تَ<\/b><\/span><\/td><\/tr>\n<tr><td>You all<\/td><td><span class=\"sga\"><b>تَـ<\/b>ـفْعَلُ<b>ونَ<\/b><\/span><\/td><td><span class=\"sga\">فَعَلْ<b>تُمْ<\/b><\/span><\/td><\/tr>\n<tr><td>I<\/td><td><span class=\"sga\"><b>أَ<\/b>فْعَلُ<\/span><\/td><td><span class=\"sga\">فَعَلْ<b>تُ<\/b><\/span><\/td><\/tr>\n<tr><td>We<\/td><td><span class=\"sga\"><b>نَـ<\/b>ـفْعَلُ<\/span><\/td><td><span class=\"sga\">فَعَلْ<b>نَا<\/b><\/span><\/td><\/tr>\n<tr><td>They<\/td><td><span class=\"sga\"><b>يَـ<\/b>ـفْعَلُ<b>ونَ<\/b><\/span><\/td><td><span class=\"sga\">فَعَلُ<b>وا<\/b><\/span><\/td><\/tr>\n<\/table>\n<p><b>My slips:<\/b><\/p>\n<ul>\n<li><span class=\"sga\">كُنْتَ<\/span>: I wrote \"she was\". <b>ـْتَ = you<\/b>; \"she\" is <b>ـَتْ<\/b>.<\/li>\n<li><span class=\"sga\">يَتَذَكَّرُونَ<\/span>: I wrote \"you all\". It starts with <b>يَـ<\/b>, so it is <b>they<\/b>.<\/li>\n<li><span class=\"sga\">يُؤْمِنُ<\/span>: I wrote \"they believe\". There is no ونَ, so it is <b>(He) believes<\/b>.<\/li>\n<li><span class=\"sga\">اِسْتَكْبَرْتَ<\/span>: I wrote \"you all be proud\". It is ـتَ, one person, past: <b>You acted arrogantly<\/b>.<\/li>\n<li><span class=\"sga\">آمَنَ<\/span>: I wrote \"they believed\". There is no وا: <b>(He) believed<\/b>.<\/li>\n<\/ul>\n<\/div>\n\n<div class=\"card\">\n<h2>4. Rule B: command or past \"they\"? (both end in ـُوا)<\/h2>\n<p class=\"sgkey\"><b>Step 1, look at the start.<\/b> A short past verb starts with a <b>fatha on the first root letter<\/b> (<span class=\"sga\">عَمِلُوا، خَسِرُوا، قَالُوا، كَفَرُوا<\/span>) → past \"They …ed\". Its command starts with <b>اِ / اُ<\/b> or a <b>damma<\/b> (<span class=\"sga\">اِعْمَلُوا، اِعْلَمُوا، اُذْكُرُوا، قُولُوا، خُذُوا<\/span>) → command.<br><b>Step 2, only for longer verbs<\/b> (they start with <span class=\"sga\">اِ / أَ / آ<\/span> or have an extra letter, so Step 1 can't tell): look at the letter just <b>before the last root letter<\/b>. An <b>i‑sound<\/b> (ِ or ي) means a <b>command<\/b>; an <b>a‑sound<\/b> (َ or ا) means <b>past<\/b>.<br>Why: in a short past verb the middle vowel can be a, i or u (<span class=\"sga\">فَعَلَ / فَعِلَ / فَعُلَ<\/span>): <span class=\"sga\">كَفَرُوا<\/span> but <span class=\"sga\">عَمِلُوا<\/span>. So for short verbs the middle vowel tells me nothing; the start does.<br>A present verb always starts with يَـ / تَـ and ends in ونَ, so it is neither.<\/p>\n<table class=\"sgt\">\n<tr><th>Command (Imperative)<\/th><th>Past \"they\"<\/th><\/tr>\n<tr><td><span class=\"sga\">آمِنُوا<\/span> You all believe<\/td><td><span class=\"sga\">آمَنُوا<\/span> They believed<\/td><\/tr>\n<tr><td><span class=\"sga\">اَقِيمُوا<\/span> You all establish<\/td><td><span class=\"sga\">اَقَامُوا<\/span> They all established<\/td><\/tr>\n<tr><td><span class=\"sga\">اِتَّبِعُوا<\/span> You all follow<\/td><td><span class=\"sga\">اِتَّبَعُوا<\/span> They all followed<\/td><\/tr>\n<tr><td><span class=\"sga\">اِسْتَجِيبُوا<\/span> You all answer<\/td><td><span class=\"sga\">اِسْتَكْبَرُوا<\/span> They all be proud<\/td><\/tr>\n<tr><td><span class=\"sga\">سَابِقُوا<\/span> You all take lead<\/td><td><span class=\"sga\">اِتَّخَذُوا<\/span> They all took<\/td><\/tr>\n<tr><td><span class=\"sga\">اِتَّقُوا<\/span> You all be wary<\/td><td><span class=\"sga\">اِتَّقَوْا<\/span> They became God wary<\/td><\/tr>\n<tr><td><span class=\"sga\">آتُوا<\/span> You all give<\/td><td>(I wrote \"they came\" for it)<\/td><\/tr>\n<\/table>\n<ul>\n<li>Short commands start with a <b>damma<\/b>: <span class=\"sga\">قُولُوا<\/span> You all say, <span class=\"sga\">خُذُوا<\/span> You all take (I wrote \"they all took\").<\/li>\n<li>A command to <b>one<\/b> person has no ending (sukun): <span class=\"sga\">قُلْ، سَبِّحْ، بَشِّرْ، اَنْذِرْ، تَوَكَّلْ، اِسْتَغْفِرْ<\/span> → \"You … (Imperative)\".<\/li>\n<li>Two to just memorise: <span class=\"sga\">تَزَوَّدُوا<\/span> You all take provisions (a command) · <span class=\"sga\">تَوَلَّوْا<\/span> has both meanings in the book.<\/li>\n<\/ul>\n<\/div>\n\n<div class=\"card\">\n<h2>5. Rule C: the small word in front of a verb<\/h2>\n<table class=\"sgt\">\n<tr><th>In front<\/th><th>Meaning<\/th><th>My slip<\/th><\/tr>\n<tr><td><span class=\"sga\">لَمْ<\/span> + verb<\/td><td><b>did not<\/b> (past!)<\/td><td><span class=\"sga\">لَمْ يَحْكُمْ<\/span> \"he must judge\" · <span class=\"sga\">لَمْ يُؤْمِنْ<\/span> \"he do not believe\" · <span class=\"sga\">لَمْ يَرْتَابُوا<\/span> \"they all do not doubt\"<\/td><\/tr>\n<tr><td><span class=\"sga\">لَنْ<\/span> + verb<\/td><td>will not / will never<\/td><td><span class=\"sga\">لَنْ تَنْفَعَ<\/span> (She/it) will not avail<\/td><\/tr>\n<tr><td><span class=\"sga\">لَا تَـ…وا<\/span><\/td><td>You all do not … (a command)<\/td><td><span class=\"sga\">لَا تَتَّخِذُوا، لَا تُبْطِلُوا، لَا تَقْرَبُوا<\/span><\/td><\/tr>\n<tr><td><span class=\"sga\">لَا يَـ…<\/span><\/td><td>does not<\/td><td><span class=\"sga\">لَا يَحْسَبَنَّ<\/span> \"they all do not take\" (the book: (He) does not suppose at all)<\/td><\/tr>\n<tr><td><span class=\"sga\">وَلْ / فَلْ<\/span> + verb<\/td><td>must / should / let him<\/td><td><span class=\"sga\">وَلْيَحْكُمْ<\/span> = And (He) must judge. I mixed it up with <span class=\"sga\">لَمْ يَحْكُمْ<\/span><\/td><\/tr>\n<tr><td><span class=\"sga\">لِـ<\/span> + verb<\/td><td>so that<\/td><td><span class=\"sga\">لِيَزْدَادُوا<\/span> \"it to be increased\" (the book: So that they increase)<\/td><\/tr>\n<tr><td><span class=\"sga\">مَا كَانَ / لَمْ يَكُنْ<\/span><\/td><td>was not / is not<\/td><td><\/td><\/tr>\n<\/table>\n<\/div>\n\n<div class=\"card\">\n<h2>6. Rule D: passive (was done / be done)<\/h2>\n<ul>\n<li><b>Past passive:<\/b> a damma on the first letter and a kasra before the last: <span class=\"sga\">أُنْزِلَ، كُتِبَ، اُوتُوا، اُزْلِفَتْ<\/span> (and <span class=\"sga\">قِيلَ<\/span>).<\/li>\n<li><b>Present passive:<\/b> يُـ / تُـ with a <b>fatha<\/b> before the last letter: <span class=\"sga\">يُطَاعُ، يُشْرَكَ، تُجْزَى، يُحْشَرُوا، تُرْجَعُونَ<\/span>.<\/li>\n<li><b>Key pair:<\/b> <span class=\"sga\">يُشْرِكُونَ<\/span> (kasra) = They ascribe partners · <span class=\"sga\">يُشْرَكَ بِهِ<\/span> (fatha) = Partner be ascribed to him. I wrote \"he ascribe partner\".<\/li>\n<li>My slips: <span class=\"sga\">يُطَاعُ<\/span> \"he obeys\" (the book: (He) to be obeyed) · <span class=\"sga\">أُنْزِلَ<\/span> \"we have sent\" · <span class=\"sga\">اُوتُوا<\/span> \"we gave\" (the book: They were given).<\/li>\n<\/ul>\n<\/div>\n\n<div class=\"card\">\n<h2>7. Rule E: \"making someone do it\" (أَفْعَلَ / يُفْعِلُ)<\/h2>\n<table class=\"sgt\">\n<tr><th>Doing it myself<\/th><th>Making others do it<\/th><\/tr>\n<tr><td>enter<\/td><td><span class=\"sga\">يُدْخِلُ<\/span> (He) will admit (I wrote \"he enters\") · <span class=\"sga\">نُدْخِلُ<\/span> We admit (I wrote \"we will enter\")<\/td><\/tr>\n<tr><td><span class=\"sga\">ضَلَّ<\/span> (He) went astray (I wrote \"led astray\") · <span class=\"sga\">ضَلُّوا<\/span> They are misled<\/td><td><span class=\"sga\">يُضِلُّ<\/span> (He) leads astray<\/td><\/tr>\n<tr><td><span class=\"sga\">نَسُوا<\/span> They forgot<\/td><td><span class=\"sga\">اَنْسَى<\/span> (He) made them forget<\/td><\/tr>\n<\/table>\n<p class=\"sgkey\"><b>One family card:<\/b> <span class=\"sga\">أَتَى<\/span> (He) came · <span class=\"sga\">يَأْتِي<\/span> (He) will come · <span class=\"sga\">آتَى<\/span> (He) gave · <span class=\"sga\">يُؤْتِي<\/span> (He) gives · <span class=\"sga\">آتُوا<\/span> You all give · <span class=\"sga\">أُوتُوا<\/span> They were given.<br>I mixed up all of these: <span class=\"sga\">أَتَى<\/span> \"he gave\", <span class=\"sga\">آتَى<\/span> \"I give\", <span class=\"sga\">آتُوا<\/span> \"they came\", <span class=\"sga\">اُوتُوا<\/span> \"we gave\".<\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>8. Rule F: noun or verb?<\/h2>\n<ul>\n<li><b>مُـ…ونَ / ينَ and فَاعِلُونَ are nouns<\/b> (\"‑ers / ones\"), never \"they …\":\n<ul>\n<li><span class=\"sga\">كَافِرِينَ<\/span>: I wrote \"they disbelieve\"; it is <b>Disbelievers<\/b>.<\/li>\n<li><span class=\"sga\">مُهْتَدُونَ<\/span>: I wrote \"they are guided\"; it is <b>Rightly guided ones<\/b>.<\/li>\n<li><span class=\"sga\">مُحْضَرُونَ<\/span>: I wrote \"they lost hope\"; it is <b>Those who are brought<\/b>.<\/li>\n<\/ul><\/li>\n<li><b>أَفْعَل used as a noun means \"most / ‑est\":<\/b> <span class=\"sga\">اَتْقَى<\/span> Most God wary (I wrote \"god wary\") · <span class=\"sga\">اَكْرَم<\/span> Noblest.<\/li>\n<li><b>Nouns I turned into verbs:<\/b> <span class=\"sga\">بَشَر<\/span> Human being (\"he gave glad tidings\" is بَشَّرَ) · <span class=\"sga\">حَرَام<\/span> Sacred – Prohibited (\"he forbade\") · <span class=\"sga\">حَلَال<\/span> Permissible (\"he allowed\") · <span class=\"sga\">عَمَل<\/span> Act (\"he act\") · <span class=\"sga\">صِدْق<\/span> Truthfulness (\"truthful\").<\/li>\n<li><b>Verbs I turned into nouns:<\/b> <span class=\"sga\">هَدَى<\/span> (He) guided (\"guidance\") · <span class=\"sga\">قَضَى<\/span> (He) decided (\"judgment\") · <span class=\"sga\">اِمْتَحَنَ<\/span> (He) tested (\"test\").<\/li>\n<\/ul>\n<\/div>\n\n<div class=\"card\">\n<h2>9. Rule G: look‑alike words (it's the letters, not the meaning)<\/h2>\n<table class=\"sgt\">\n<tr><th>I wrote<\/th><th>because it looks like<\/th><\/tr>\n<tr><td><span class=\"sga\">تَعْمَلُونَ<\/span> → \"you know\"<\/td><td><span class=\"sga\">تَعْلَمُونَ<\/span> (م and ل swapped)<\/td><\/tr>\n<tr><td><span class=\"sga\">بَعْث<\/span> → \"some\"<\/td><td><span class=\"sga\">بَعْض<\/span><\/td><\/tr>\n<tr><td><span class=\"sga\">يَحْزَنُونَ<\/span> → \"they disgrace\"<\/td><td><span class=\"sga\">خِزْي<\/span><\/td><\/tr>\n<tr><td><span class=\"sga\">زَاد<\/span> Provision → \"increase\"<\/td><td><span class=\"sga\">زَادَ<\/span> (He) increased<\/td><\/tr>\n<tr><td><span class=\"sga\">اُولِي<\/span> → \"nearest\"<\/td><td><span class=\"sga\">أَوْلَى<\/span><\/td><\/tr>\n<tr><td><span class=\"sga\">مَيِّت / مَوْتَى<\/span> → \"death ones\"<\/td><td>Dead / Dead ones (\"death\" is a different word)<\/td><\/tr>\n<\/table>\n<\/div>\n\n<div class=\"card\">\n<h2>10. Rule H: the book's exact English word (judges accept no synonyms)<\/h2>\n<table class=\"sgt\">\n<tr><th>Arabic<\/th><th>I wrote<\/th><th>The book<\/th><\/tr>\n<tr><td><span class=\"sga\">ظُلْم<\/span><\/td><td>oppression<\/td><td>Injustice<\/td><\/tr>\n<tr><td><span class=\"sga\">اَجْر<\/span><\/td><td>requital<\/td><td>Reward (Requital = <span class=\"sga\">جَزَاء<\/span>)<\/td><\/tr>\n<tr><td><span class=\"sga\">خَوْف<\/span><\/td><td>horror<\/td><td>Fear<\/td><\/tr>\n<tr><td><span class=\"sga\">كَبِير<\/span><\/td><td>large<\/td><td>Great – Big<\/td><\/tr>\n<tr><td><span class=\"sga\">حُدُود<\/span><\/td><td>limits<\/td><td>Bounds / Boundaries<\/td><\/tr>\n<tr><td><span class=\"sga\">مَوْلَى<\/span><\/td><td>guardian<\/td><td>Protector (Guardians = <span class=\"sga\">أَوْلِيَاء<\/span>)<\/td><\/tr>\n<tr><td><span class=\"sga\">قِيَامَة<\/span><\/td><td>judgment<\/td><td>(Day of) Resurrection<\/td><\/tr>\n<tr><td><span class=\"sga\">جَهَنَّم<\/span><\/td><td>hellfire<\/td><td>Hell (Fire – Hellfire = <span class=\"sga\">نَار<\/span>)<\/td><\/tr>\n<tr><td><span class=\"sga\">حَاكِمِينَ<\/span><\/td><td>rulers<\/td><td>Judges<\/td><\/tr>\n<tr><td><span class=\"sga\">تَشْهَدُونَ<\/span><\/td><td>bear witness<\/td><td>You all testify (but <span class=\"sga\">يَشْهَدُ<\/span> = bears witness)<\/td><\/tr>\n<tr><td><span class=\"sga\">شَدِيد<\/span><\/td><td>extreme<\/td><td>Severe<\/td><\/tr>\n<tr><td><span class=\"sga\">يَخْذُلُ<\/span><\/td><td>disgraces<\/td><td>(He) forsakes<\/td><\/tr>\n<tr><td><span class=\"sga\">فَوْز<\/span><\/td><td>high esteem<\/td><td>Success<\/td><\/tr>\n<tr><td><span class=\"sga\">خِزْي<\/span><\/td><td>ruins<\/td><td>Disgrace<\/td><\/tr>\n<tr><td><span class=\"sga\">غُرُور<\/span><\/td><td>proud<\/td><td>Delusion<\/td><\/tr>\n<tr><td><span class=\"sga\">مُشْرِكِينَ<\/span><\/td><td>those who ascribe partners<\/td><td>Polytheists<\/td><\/tr>\n<tr><td><span class=\"sga\">مُصْلِحِينَ<\/span><\/td><td>those who do good<\/td><td>Reformers<\/td><\/tr>\n<\/table>\n<p class=\"sgkey\">Learn them as <b>twins<\/b>, the two Arabic words that share an English idea: <span class=\"sga\">اَجْر / جَزَاء<\/span> · <span class=\"sga\">نَار / جَهَنَّم<\/span> · <span class=\"sga\">مَوْلَى / أَوْلِيَاء<\/span> · <span class=\"sga\">قِيَامَة / بَعْث / السَّاعَة<\/span> (all \"Resurrection\") · <span class=\"sga\">يَشْهَدُ / تَشْهَدُونَ<\/span>.<\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>11. Rule I: will / shall, present / future<\/h2>\n<p>One Arabic form (<span class=\"sga\">يَفْعَلُ<\/span>) means both \"does\" and \"will do\". In Book 3 the book usually gives both (\"He rewards – He will reward\"), so either is right.<\/p>\n<p><b>Only \"will\"<\/b> (no present meaning in the book): <span class=\"sga\">يَأْتِي<\/span> (He) will come · <span class=\"sga\">يَجْمَعُ<\/span> (He) will gather · <span class=\"sga\">يُدْخِلُ<\/span> (He) will admit · <span class=\"sga\">تَجِدُ<\/span> You will find · <span class=\"sga\">تُرْجَعُونَ<\/span> You all will be returned · <span class=\"sga\">يُحْشَرُونَ<\/span> They will be gathered · <span class=\"sga\">اُزْلِفَتْ<\/span> (She/it) will be brought near (past form, future meaning) · <span class=\"sga\">لَنْ تَنْفَعَ<\/span> will not avail · <span class=\"sga\">مَا أَدْرَاكَ<\/span> What will show you.<\/p>\n<p class=\"sgkey\"><b>Only three say \"shall\":<\/b> <span class=\"sga\">يَنْفَعُ<\/span> (He/it) shall benefit · <span class=\"sga\">تُجْزَى<\/span> (She/it) shall be requited · <span class=\"sga\">نَجْعَلُ<\/span> We shall appoint.<br>Hook: \"Nothing <b>shall benefit<\/b>, every soul <b>shall be requited<\/b>, <b>We shall appoint<\/b>.\"<\/p>\n<p><b>My tense slips:<\/b> <span class=\"sga\">تَجْرِي<\/span> \"it flowed\" (it is present: is flowing) · <span class=\"sga\">حَبِطَتْ<\/span> \"it will be ruined\" (it is past) · <span class=\"sga\">يَكْفُرُونَ<\/span> \"they all rejected\" (it is present).<\/p>\n<\/div>\n\n<div class=\"card\">\n<h2>12. Rule J: English grammar slips and pronoun words<\/h2>\n<ul>\n<li><b>he / she / it + s:<\/b> he believe<b>s<\/b>, he lead<b>s<\/b>. <b>they / we / you / I: no s:<\/b> \"they creates\" → they create.<\/li>\n<li><b>No s after do not / did not:<\/b> \"he do not believe\" → he did not believe.<\/li>\n<li><b>Past tense:<\/b> \"he forbades\" → he forbade · \"they loss\" → they lost.<\/li>\n<li><b>Typos also cost marks<\/b> (\"bing\", \"straigjt\", \"bw\"). Read my answer once before pressing Check.<\/li>\n<li><span class=\"sga\">إِيَّاهُ<\/span> Only <b>Him<\/b> · <span class=\"sga\">إِيَّايَ<\/span> Only <b>Me<\/b> (object words; I wrote \"only I\" for both) · <span class=\"sga\">إِيَّاكُمْ<\/span> You (plural), with no \"only\".<\/li>\n<li><span class=\"sga\">ذٰلِكُمْ<\/span> = That. The كُمْ only means it is spoken to a group; I don't translate it.<\/li>\n<li><span class=\"sga\">اَلَّتِي<\/span> is <b>female<\/b> (I wrote \"he who\").<\/li>\n<\/ul>\n<\/div>\n\n<div class=\"card\">\n<h2>13. My plan, in order<\/h2>\n<p class=\"sgkey\"><b>Easiest way: press ▶ Continue my study<\/b> (top of the Today and Learn tabs). It runs this whole plan for me, one screen at a time: the 9 forms, the verses, my not-yet words, Recheck, the daily Exam check and My traps. The table below is the same plan, if I want to see it.<\/p>\n<p><b>The golden order:<\/b> rules first → spot the form → that lesson's words (typing) → <b>that lesson's verses<\/b> while the words are fresh. Verses are optional on Days 1–3; whenever I want to do verses, I do the verses of a lesson whose words I have just finished.<\/p>\n<p><b>Every sitting starts with a 5‑minute warm‑up:<\/b> one set of 🔍 Form detective, \"My weak verbs\".<\/p>\n<table class=\"sgt\">\n<tr><th>When<\/th><th>Do this, in this order<\/th><th>Verses (when I want)<\/th><\/tr>\n<tr><td><b>Day 1, first sitting<\/b><\/td><td>1. Read sections 1–4 (where I stand, They / They all, Rules A and B).<br>2. 🔍 Form detective, \"My weak verbs\": 2 sets, then \"Again with my misses\".<\/td><td>—<\/td><\/tr>\n<tr><td><b>Day 1, second sitting<\/b><\/td><td>3. Read sections 5–8 (Rules C–F).<br>4. 🔍 Form detective, Book 3: 1 set.<br>5. 📋 Word sheet → Lesson 21, 22, 23… <b>not‑yet<\/b> words, typing only (as many lessons as I can, in order).<\/td><td>Level 1 verses of the lessons I just finished<\/td><\/tr>\n<tr><td><b>Day 2, first sitting<\/b><\/td><td>6. Warm‑up. Read sections 9–12 (look‑alikes, the book's exact words, will / shall, grammar).<br>7. 📋 Word sheet: continue Book 3 not‑yet words up to Lesson 32.<\/td><td>Verses of those lessons<\/td><\/tr>\n<tr><td><b>Day 2, second sitting<\/b><\/td><td>8. 📋 Word sheet: Book 2 not‑yet words (Lessons 11–20), then Book 1's 8 words.<br>9. Filter <b>? Confusion<\/b> and <b>Weak (3+ tries)<\/b>: go over each with the guide open.<\/td><td>Verses of Book 2 lessons finished<\/td><\/tr>\n<tr><td><b>Day 3, first sitting<\/b><\/td><td>10. 🔁 Recheck my ✓ words (the 470), typing: Book 1 and Book 2 words.<\/td><td>—<\/td><\/tr>\n<tr><td><b>Day 3, second sitting<\/b><\/td><td>11. 🔁 Recheck: Book 3 words. Anything that slips goes into \"Practise weak words\".<br>12. 🔍 Form detective, \"All verbs\": 2 sets. Aim for 13 / 15 or more.<br>13. Save both reports (Word sheet and Recheck) and send them to Claude.<\/td><td>Any lesson<\/td><\/tr>\n<tr><td><b>Day 4 onwards<\/b><\/td><td><b>Verses<\/b>, Level 1: Book 3 → Book 2 → Book 1. Every day: the 5‑minute warm‑up first, then \"Practise weak words\" for 10 minutes.<br>When Level 1 is steady (85% or more), move to Level 2.<\/td><td>Main work<\/td><\/tr>\n<\/table>\n<p><b>While doing the words, before each verb I ask:<\/b> <i>Who? When? Command, passive or \"did not\"? Which lesson (They or They all)?<\/i> Then I write the meaning.<\/p>\n<p><b>Review:<\/b> on days 1, 3 and 7, use the Weak filter and \"Practise weak words\".<\/p>\n<\/div>\n";
 function viewStudy() {
   return '<div class="row noprint" style="margin-bottom:10px"><button class="btn sm ghost" data-act="studyclose">‹ Back</button><b class="grow">📘 Study guide</b><button class="btn sm" data-act="studyprint">Print / Save as PDF</button></div>' +
     '<div class="sg">' + STUDY_GUIDE + '</div>' +
@@ -2054,6 +2081,520 @@ Object.assign(ACT, {
   studyprint: () => { try { window.print(); } catch (e) { toast('Printing is not available here'); } }
 });
 
+
+
+/* ====================== FORM COACH (12 Dec 2026): ONE continuous study stream ======================
+   Adeel's request: one button, one thing per screen, Next → Next. For each of 9 units:
+   teach screens → practice (I know → ✓ / ≈ / ✗, misses come back) → verse step → that unit's not-yet Word-sheet words.
+   Recheck blocks after units 4 and 9; a typed Exam check once a day from day 2; "My traps" sheet at the end.
+   S.coach = { u: {1..9: {st, ok, n, rep}}, log: [...], pos: {...} | null, ft: form-tap on, d1: first day, ex: {date: %}, brk: last break time, plan: {date: shown} } */
+const CO_U = [null,
+  { n: 'Past – He, and the three vowels', s: 'Past · He' },
+  { n: 'Past – who did it (the endings)', s: 'Past endings' },
+  { n: 'Present / future – the front letter', s: 'Present / future' },
+  { n: 'Command or past "they"?', s: 'Command or past' },
+  { n: 'The small word in front: لَمْ · لَنْ · لَا · لْ', s: 'لَمْ / لَنْ / لَا / لْ' },
+  { n: 'Passive – was done / be done', s: 'Passive' },
+  { n: 'Longer verbs – making someone do it', s: 'Longer verbs' },
+  { n: 'Nouns made from verbs', s: 'Nouns from verbs' },
+  { n: 'The book\'s exact words: They / They all, twins, look-alikes', s: 'Exact words' }
+];
+const CO_N = 9, CO_PER = 8;
+function coContinueCard() {
+  const c = S.coach, P = c.pos, done = Object.keys(c.u).filter(u => c.u[u].st === 'conf' || c.u[u].st === 'skip').length;
+  const where = !P ? 'Start with form 1: past verbs' : 'Form ' + P.u + ' of ' + CO_N + ' · ' + CO_U[P.u].s;
+  return '<button class="cocont" data-act="coach"><span class="cocont-i">▶</span><span class="cocont-t"><b>' + (P ? 'Continue my study' : 'Start my study') + '</b><span>' + esc(where) + (done ? ' · ' + done + ' / 9 forms done' : '') + '</span></span></button>';
+}
+/* ---------- letters, roots and the فَعَلَ view ---------- */
+const CO_MARK = /[ً-ٰٟـ]/;
+function coUnits(ar) { const u = []; let off = 0; for (const ch of String(ar)) { if (CO_MARK.test(ch) && u.length) { u[u.length - 1].m += ch; } else u.push({ c: ch, m: '', s: off }); off += ch.length; } return u; }
+const coK = c => /[أإآءؤئٱ]/.test(c) ? 'ء' : c === 'ى' ? 'ي' : c;
+function coVowel(m) {
+  const n = []; if (m.indexOf('ّ') >= 0) n.push('shadda');
+  if (m.indexOf('َ') >= 0) n.push('fatha'); if (m.indexOf('ِ') >= 0) n.push('kasra'); if (m.indexOf('ُ') >= 0) n.push('damma'); if (m.indexOf('ْ') >= 0) n.push('sukun');
+  if (/[ً-ٍ]/.test(m)) n.push('tanween'); return n.join(' + ');
+}
+const CO_LET = { f: 'ف', a: 'ع', l: 'ل' };
+/* map the 3 root letters onto the word; certain only when there is exactly ONE way to do it */
+function coMap(w) {
+  if (CO_MAPC[w.id] !== undefined) return CO_MAPC[w.id];
+  const root = String((w.roots && w.roots[0]) || '').split(/\s+/).filter(Boolean).map(coK);
+  const U = coUnits(w.ar); let res = { U, map: {}, certain: false, model: false };
+  if (root.length === 3) {
+    const r = fdRead(w), hl = (r && r.hl) || w.hl || [];
+    const eq = (i, k) => coK(U[i].c) === root[k] || (root[k] === 'ء' && U[i].c === 'ا' && (i === 0 || U[i - 1].c === ' ') && U[i].m.indexOf('\u0650') < 0) /* a bare first alif can be the root hamza (اَمَرَ), but not اِ (that is the extra alif of اِتَّخَذَ) */;
+    let found = [];
+    /* first skip the clue letters in front / at the end; if that finds nothing, allow the end (for "He" the book marks the last root letter) */
+    for (const roles of [['prefix', 'neg', 'ending'], ['prefix', 'neg']]) {
+      const blocked = i => hl.some(h => roles.indexOf(h.role) >= 0 && U[i].s >= h.s && U[i].s < h.e);
+      const idx = U.map((x, i) => i).filter(i => U[i].c !== ' ' && !blocked(i)); found = [];
+      for (const a of idx) if (eq(a, 0)) for (const b of idx) if (b > a && eq(b, 1)) for (const c of idx) if (c > b && eq(c, 2)) found.push([a, b, c]);
+      if (found.length) break;
+    }
+    if (found.length === 1) {
+      const [a, b, c] = found[0]; res.map = { [a]: 'f', [b]: 'a', [c]: 'l' }; res.certain = true;
+      res.model = !root.some(x => 'ويا'.indexOf(x) >= 0) && root[1] !== root[2] && U[a].c !== 'آ' && U[a].m.indexOf('\u0651') < 0
+        && U.slice(a + 1, b).every(x => 'اتط'.indexOf(x.c) >= 0) && U.slice(b + 1, c).every(x => 'اوي'.indexOf(x.c) >= 0); /* only the usual extra letters inside the root (فَاعَلَ، اِفْتَعَلَ، فَعِيل) */ /* a shadda on the 1st root letter = a merged letter (اِتَّبَعَ): no model line */
+    }
+  }
+  return (CO_MAPC[w.id] = res);
+}
+const CO_MAPC = Object.create(null);
+function coWordHTML(w) { const m = coMap(w); return m.U.map((x, i) => { const r = m.map[i]; const t = esc(x.c + x.m); return r ? '<span class="co-' + r + '">' + t + '</span>' : (x.c === ' ' ? ' ' : '<span class="co-x">' + t + '</span>'); }).join(''); }
+function coModel(w) { const m = coMap(w); if (!m.certain || !m.model) return ''; return m.U.map((x, i) => m.map[i] ? CO_LET[m.map[i]] + x.m : x.c + x.m).join(''); }
+/* a teaching word: ف ع ل coloured by the letter itself, other letters red, + vowel chips */
+function coTW(ar, big) {
+  const U = coUnits(ar), role = c => c === 'ف' ? 'f' : c === 'ع' ? 'a' : c === 'ل' ? 'l' : 'x';
+  const word = U.map(x => x.c === ' ' ? ' ' : '<span class="co-' + role(x.c) + '">' + esc(x.c + x.m) + '</span>').join('');
+  const chips = U.filter(x => x.c !== ' ').map(x => '<span class="cochip co-b' + role(x.c) + '"><b class="ar">' + esc(x.c) + '</b> ' + (coVowel(x.m) || (/[اوي]/.test(x.c) ? 'long' : '—')) + '</span>').join('');
+  return '<div class="cotw' + (big ? ' big' : '') + '" dir="rtl">' + word + '</div><div class="cochips">' + chips + '</div>';
+}
+function coChips(w) { const m = coMap(w); if (!m.certain) return ''; return '<div class="cochips">' + m.U.map((x, i) => m.map[i] ? '<span class="cochip co-b' + m.map[i] + '"><b class="ar">' + esc(x.c) + '</b> = ' + CO_LET[m.map[i]] + ' · ' + (coVowel(x.m) || 'no mark') + '</span>' : '').join('') + '</div>'; }
+const coA = s => '<span class="ar">' + s + '</span>';
+/* ---------- the 9 units: teaching screens (Claude's text) ---------- */
+const CO_TEACH = {
+  1: [
+    '<h2>The model word فَعَلَ</h2>' + coTW('فَعَلَ', 1) + '<p>Every verb is built on 3 root letters. The book\'s model word uses <b class="co-f">ف</b> for the 1st, <b class="co-a">ع</b> for the 2nd and <b class="co-l">ل</b> for the 3rd root letter.</p><p><b>فَعَلَ = (He) did</b> – simple past, he. Nothing is added to the root letters.</p>',
+    '<h2>The middle vowel can change</h2>' + coTW('فَعِلَ') + '<p>In a short past verb, <b class="co-f">ف</b> has a <b>fatha</b> and <b class="co-l">ل</b> has a <b>fatha</b>. But <b class="co-a">ع</b> can have a <b>fatha, kasra or damma</b>:</p><p>' + coA('كَفَرَ') + ' (fatha) · ' + coA('عَمِلَ') + ' / ' + coA('عَلِمَ') + ' (kasra) · ' + coA('كَبُرَ') + ' (damma)</p><p class="sgkey">All of them are <b>past, He</b>: "(He) disbelieved", "(He) did", "(He) knew". <b>Don\'t look at the middle vowel to decide past – look at the start: a fatha on the first root letter and no letter in front.</b></p>'
+  ],
+  2: [
+    '<h2>Past: the ending tells who</h2><table class="sgt"><tr><td>He</td><td class="ar">فَعَلَ</td><td>nothing added</td></tr><tr><td>She / it</td><td class="ar">فَعَلَتْ</td><td>ـَتْ</td></tr><tr><td>You (one)</td><td class="ar">فَعَلْتَ</td><td>ـْتَ</td></tr><tr><td>You all</td><td class="ar">فَعَلْتُمْ</td><td>ـْتُمْ</td></tr><tr><td>I</td><td class="ar">فَعَلْتُ</td><td>ـْتُ</td></tr><tr><td>We</td><td class="ar">فَعَلْنَا</td><td>ـْنَا</td></tr><tr><td>They</td><td class="ar">فَعَلُوا</td><td>ـُوا</td></tr></table>',
+    '<h2>The trap: ـَتْ or ـْتَ?</h2>' + coTW('فَعَلَتْ') + coTW('فَعَلْتَ') + '<p><b>ـَتْ</b> (fatha on ل, sukun on ت) = <b>she / it</b> did.<br><b>ـْتَ</b> (sukun on ل, fatha on ت) = <b>you</b> did.</p><p class="sgkey">' + coA('كُنْتَ') + ' = <b>You were</b> (not "she was").</p>'
+  ],
+  3: [
+    '<h2>Present / future: the front letter tells who</h2>' + coTW('يَفْعَلُ', 1) + '<table class="sgt"><tr><td class="ar">يَـ</td><td>He</td></tr><tr><td class="ar">تَـ</td><td>You (one) / She</td></tr><tr><td class="ar">أَ</td><td>I</td></tr><tr><td class="ar">نَـ</td><td>We</td></tr><tr><td class="ar">يَـ…ونَ</td><td>They</td></tr><tr><td class="ar">تَـ…ونَ</td><td>You all</td></tr></table>',
+    '<h2>One form, two times</h2><p>' + coA('يَفْعَلُ') + ' means <b>does</b> AND <b>will do</b>. The book often gives both ("He rewards – He will reward").</p><p><b>Only "will"</b> in the book: ' + coA('يَأْتِي، يَجْمَعُ، يُدْخِلُ، تَجِدُ، تُرْجَعُونَ، يُحْشَرُونَ') + '</p><p class="sgkey"><b>Only "shall"</b> (3 words): ' + coA('يَنْفَعُ') + ' shall benefit · ' + coA('تُجْزَى') + ' shall be requited · ' + coA('نَجْعَلُ') + ' We shall appoint.</p>'
+  ],
+  4: [
+    '<h2>Command or past "they"? Step 1: the start</h2>' + coTW('فَعِلُوا') + coTW('اِفْعَلُوا') + '<p><b>Past:</b> a <b>fatha on the first root letter</b>, nothing in front: ' + coA('عَمِلُوا') + ' They did · ' + coA('كَفَرُوا') + ' They disbelieved.</p><p><b>Command:</b> an extra <b>اِ / اُ</b> with a sukun on the next letter, or a <b>damma</b> on the first letter: ' + coA('اِعْمَلُوا') + ' You all do · ' + coA('اُذْكُرُوا') + ' · ' + coA('قُولُوا') + ' · ' + coA('خُذُوا') + '</p>',
+    '<h2>Step 2: only for longer verbs</h2><p>A longer verb already starts with <b>اِ / أَ / آ</b>, so the start can\'t tell. Look at the letter just <b>before the last root letter</b>:</p><table class="sgt"><tr><th>i‑sound (ِ or ي) = command</th><th>a‑sound (َ or ا) = past</th></tr><tr><td class="ar">آمِنُوا</td><td class="ar">آمَنُوا</td></tr><tr><td class="ar">اِتَّبِعُوا</td><td class="ar">اِتَّبَعُوا</td></tr><tr><td class="ar">اَقِيمُوا</td><td class="ar">اَقَامُوا</td></tr></table><p>A command to one person has no ending: ' + coA('قُلْ، سَبِّحْ، تَوَكَّلْ') + '.</p><p class="sgkey"><b>Trap:</b> a damma at the start can also be a past passive (' + coA('اُوتُوا') + ' They were given): there the 2nd letter has a vowel, not a sukun.</p>'
+  ],
+  5: [
+    '<h2>The small word in front changes everything</h2><table class="sgt"><tr><td class="ar">لَمْ يَفْعَلْ</td><td><b>did not</b> (past!)</td></tr><tr><td class="ar">لَنْ يَفْعَلَ</td><td>will not / never</td></tr><tr><td class="ar">لَا تَفْعَلُوا</td><td>You all do not …! (command)</td></tr><tr><td class="ar">لَا يَفْعَلُ</td><td>does not</td></tr><tr><td class="ar">وَلْيَفْعَلْ / فَلْيَفْعَلْ</td><td>must / let him</td></tr><tr><td class="ar">لِيَفْعَلُوا</td><td>so that they …</td></tr></table>',
+    '<h2>The pair I mixed up</h2><p>' + coA('لَمْ يَحْكُمْ') + ' = (He) <b>did not</b> judge</p><p>' + coA('وَلْيَحْكُمْ') + ' = And (He) <b>must</b> judge</p><p class="sgkey">After لَمْ the verb looks present, but the meaning is <b>past</b>: "did not". No ‑s after "did not".</p>'
+  ],
+  6: [
+    '<h2>Passive: was done / be done</h2>' + coTW('فُعِلَ') + '<p><b>Past passive:</b> a <b>damma</b> on the first letter + a <b>kasra</b> before the last: ' + coA('أُنْزِلَ') + ' was sent down · ' + coA('كُتِبَ') + ' is prescribed · ' + coA('اُوتُوا') + ' They were given.</p>',
+    '<h2>Present passive</h2>' + coTW('يُفْعَلُ') + '<p><b>يُـ / تُـ</b> + a <b>fatha</b> before the last letter: ' + coA('يُطَاعُ') + ' (He) to be obeyed · ' + coA('تُجْزَى') + ' shall be requited.</p><p class="sgkey">' + coA('يُشْرِكُونَ') + ' (<b>kasra</b>) They ascribe partners · ' + coA('يُشْرَكَ') + ' (<b>fatha</b>) Partner be ascribed.</p>'
+  ],
+  7: [
+    '<h2>Making someone do it</h2>' + coTW('أَفْعَلَ') + coTW('يُفْعِلُ') + '<p>An extra <b>أَ</b> in the past, and <b>يُـ</b> with a <b>kasra</b> before the last letter in the present = <b>makes someone do it</b>:</p><p>enter → ' + coA('يُدْخِلُ') + ' (He) admits · ' + coA('ضَلَّ') + ' went astray → ' + coA('يُضِلُّ') + ' leads astray · ' + coA('نَسُوا') + ' forgot → ' + coA('اَنْسَى') + ' made them forget.</p>',
+    '<h2>The family I mixed up</h2><table class="sgt"><tr><td class="ar">أَتَى</td><td>(He) came</td></tr><tr><td class="ar">يَأْتِي</td><td>(He) will come</td></tr><tr><td class="ar">آتَى</td><td>(He) gave</td></tr><tr><td class="ar">يُؤْتِي</td><td>(He) gives</td></tr><tr><td class="ar">آتُوا</td><td>You all give (command)</td></tr><tr><td class="ar">أُوتُوا</td><td>They were given</td></tr></table>',
+    '<h2>Other longer verbs</h2>' + coTW('اِفْتَعَلَ') + coTW('اِسْتَفْعَلَ') + coTW('تَفَعَّلَ') + '<p>' + coA('اِتَّبَعَ') + ' followed · ' + coA('اِتَّخَذَ') + ' took · ' + coA('اِسْتَكْبَرَ') + ' acted arrogantly · ' + coA('تَوَكَّلْ') + ' put your trust. The extra letters don\'t change who does it – the start and the ending still do.</p>'
+  ],
+  8: [
+    '<h2>Nouns made from verbs</h2>' + coTW('فَاعِل') + coTW('مُفْعِل') + '<p><b>فَاعِل</b> = the one who does it: ' + coA('كَافِر') + ' Disbeliever · ' + coA('صَادِق') + ' Truthful.<br><b>مُفْعِل</b> = the one who does a longer verb: ' + coA('مُؤْمِن، مُشْرِك') + ' · ' + coA('مُصْلِح') + ' Reformer.</p>',
+    '<h2>More noun shapes</h2>' + coTW('مَفْعُول') + coTW('أَفْعَل') + '<p><b>مَفْعُول</b> = what is done to: ' + coA('مَعْرُوف') + '. <b>أَفْعَل</b> = most / ‑est: ' + coA('اَتْقَى') + ' Most God wary · ' + coA('اَكْرَم') + ' Noblest.</p><p class="sgkey"><b>ـُونَ / ـِينَ on these = "‑ers / ones", never "they …"</b>: ' + coA('كَافِرِينَ') + ' Disbelievers (not "they disbelieve").</p>'
+  ],
+  9: [
+    '<h2>They or They all?</h2><table class="sgt"><tr><th>Lessons</th><th>The book writes</th></tr><tr><td>1–5</td><td><b>They</b></td></tr><tr><td>6–20</td><td><b>They all</b> (except ' + coA('قَالُوا، خَسِرُوا، اِتَّقَوْا') + ')</td></tr><tr><td>21–32</td><td><b>They</b> (except ' + coA('يَكْذِبُونَ') + ' They all deny)</td></tr></table><p>"You" is always consistent: one = You, more = You all. <b>Verses</b> follow their own translation ("they"; after ' + coA('الَّذِينَ') + ' = "those who").</p>',
+    '<h2>The book\'s exact word</h2><p>The judges accept no synonyms. Twins: ' + coA('اَجْر') + ' Reward / ' + coA('جَزَاء') + ' Requital · ' + coA('مَوْلَى') + ' Protector / ' + coA('أَوْلِيَاء') + ' Guardians · ' + coA('جَهَنَّم') + ' Hell / ' + coA('نَار') + ' Fire.</p><p>Look-alikes: ' + coA('تَعْمَلُونَ / تَعْلَمُونَ') + ' · ' + coA('بَعْث / بَعْض') + ' · ' + coA('زَاد / زَادَ') + '.</p>'
+  ]
+};
+/* the one-line rule shown again after a miss */
+const CO_RULE = {
+  1: 'Short past verb: fatha on the 1st root letter, nothing in front. The middle vowel (fatha, kasra or damma) does not change "(He) …ed".',
+  2: 'Past ending tells who: nothing He · ـَتْ She · ـْتَ You · ـْتُمْ You all · ـْتُ I · ـْنَا We · ـُوا They.',
+  3: 'Front letter tells who: يَـ He · تَـ You/She · أَ I · نَـ We · يَـ…ونَ They · تَـ…ونَ You all. Present = future, unless the book says only will / shall.',
+  4: 'Start first: fatha on the 1st root letter = past; اِ / اُ + sukun or a damma = command. Longer verbs: i-sound before the last root letter = command, a-sound = past.',
+  5: 'لَمْ = did not · لَنْ = will not · لَا تَـ…وا = don\'t! · لَا يَـ = does not · لْ = must / let him · لِـ = so that.',
+  6: 'Past passive: damma first + kasra before the last (was …ed). Present passive: يُـ / تُـ + fatha before the last (be …ed).',
+  7: 'أَفْعَلَ / يُفْعِلُ (kasra before the last) = makes someone do it. Extra letters don\'t change who: the start and the ending do.',
+  8: 'فَاعِل doer · مُفْعِل doer (longer verb) · مَفْعُول done to · أَفْعَل most. ـُونَ / ـِينَ on a noun = "‑ers / ones", not "they".',
+  9: 'Words: L1–5 They · L6–20 They all · L21–32 They (+ 4 exceptions). Use the book\'s exact word – no synonyms.'
+};
+/* ---------- which words belong to each unit ---------- */
+const coBare = s => String(s).replace(/[ً-ٰٟـ]/g, '').replace(/\s+/g, '');
+function coStemLen(w) { const m = coMap(w), r = fdRead(w), hl = ((r && r.hl) || []).filter(h => !(h.role === 'ending' && /no added ending/.test(h.note || ''))); return m.U.filter(x => x.c !== ' ' && !hl.some(h => (h.role === 'prefix' || h.role === 'neg' || h.role === 'ending') && x.s >= h.s && x.s < h.e)).length; }
+const CO_TWIN_AR = ['اَجْر', 'جَزَاء', 'مَوْلَى', 'أَوْلِيَاء', 'جَهَنَّم', 'نَار', 'تَعْمَلُونَ', 'تَعْلَمُونَ', 'بَعْث', 'بَعْض', 'زَاد', 'زَادَ', 'ظُلْم', 'خَوْف', 'حُدُود', 'قِيَامَة', 'شَدِيد', 'خِزْي', 'يَخْذُلُ', 'فَوْز', 'غُرُور', 'مُشْرِكِينَ', 'مُصْلِحِينَ', 'تَشْهَدُونَ', 'يَشْهَدُ'];
+let CO_SETS = null;
+function coSets() {
+  if (CO_SETS) return CO_SETS;
+  const S9 = {}; for (let u = 1; u <= CO_N; u++) S9[u] = [];
+  const twinK = new Set(CO_TWIN_AR.map(fdK));
+  W.forEach(w => {
+    const r = fdRead(w), cat = r && fdCat(r);
+    if (r && cat) {
+      const st = coStemLen(w);
+      if (cat === 'past' && r.person === 'he' && coBare(w.ar).replace(/[ىی]$/, '').length <= 3) {
+        const Uw = coUnits(w.ar).filter(x => x.c !== ' '), longer = Uw[0].c === 'آ' || Uw.slice(0, -1).some(x => x.m.indexOf('\u0651') >= 0) || (/[أا]/.test(Uw[0].c) && Uw[1] && Uw[1].m.indexOf('\u0652') >= 0);
+        if (!longer) S9[1].push(w.id);
+      }
+      if (cat === 'past' && r.person !== 'he') S9[2].push(w.id);
+      if (cat === 'present') S9[3].push(w.id);
+      if (cat === 'command' || (cat === 'past' && r.person === 'they')) S9[4].push(w.id);
+      if (['lam', 'lan', 'forbid', 'neg', 'lam_amr', 'cond'].indexOf(cat) >= 0) S9[5].push(w.id);
+      if (cat === 'pass_past' || cat === 'pass_pres') S9[6].push(w.id);
+      if (st >= 4 && ['past', 'present', 'command'].indexOf(cat) >= 0) S9[7].push(w.id);
+      if (/^\(?They\b/.test(w.en)) S9[9].push(w.id);
+    }
+    if (w.type === 'noun') {
+      const b = coBare(w.ar).replace(/^ال/, '');
+      if (/^مُ/.test(w.ar.replace(/^اَلْ|^ال/, '')) || /^.ا.[^ا]?$/.test(b) && b.length === 4 || /(ون|ين)$/.test(b) || (/^[اأ]/.test(b) && b.length === 4 && /^[اأ]َ/.test(w.ar))) S9[8].push(w.id);
+    }
+    if (twinK.has(fdK(w.ar))) S9[9].push(w.id);
+  });
+  fdFamilies().forEach(f => f.forEach(id => { if (S9[7].indexOf(id) < 0 && fdRead(BY[id])) S9[7].push(id); }));
+  for (let u = 1; u <= CO_N; u++) S9[u] = uniq(S9[u]).filter(id => BY[id]);
+  return (CO_SETS = S9);
+}
+function coUnitOf(id) { const s = coSets(); for (let u = 1; u <= CO_N; u++) if (s[u].indexOf(id) >= 0) return u; return 0; }
+/* weak first: no first-try ✓ in the sheet, or missed in the coach; then the rest */
+function coWeakScore(id) { const x = S.ws.w[id]; let k = 0; if (!(x && x.f)) k += 2; if (x && x.a) k += x.a; S.coach.log.forEach(e => { if (e.id === id && (e.k === 'wrong' || e.k === 'close')) k += 2; }); return k; }
+function coPickUnit(u, n, avoid) {
+  const ids = coSets()[u].filter(id => !avoid || avoid.indexOf(id) < 0);
+  return shuffle(ids.slice()).sort((a, b) => coWeakScore(b) - coWeakScore(a)).slice(0, n);
+}
+/* ---------- the stream position ---------- */
+function coPos() { return S.coach.pos; }
+function coNow() { return Date.now(); }
+function coLog(e) { e.t = coNow(); S.coach.log.push(e); if (S.coach.log.length > 5000) S.coach.log = S.coach.log.slice(-5000); }
+function coBuildPractice(u, again) {
+  const ids = coPickUnit(u, CO_PER, again ? null : null), q = [];
+  const earlier = []; for (let k = 1; k < u; k++) earlier.push(k);
+  ids.forEach((id, i) => {
+    q.push({ id, k: 'w', u, m: 0 });
+    if (u >= 3 && i % 3 === 2 && earlier.length) { const fu = earlier[Math.floor(Math.random() * earlier.length)], pick = coPickUnit(fu, 3, ids)[0]; if (pick) q.push({ id: pick, k: 'w', u: fu, m: 1 }); }
+  });
+  return q;
+}
+function coBuildVerse(u, done) {
+  const out = [], seen = new Set();
+  for (const id of uniq(done.concat(coSets()[u]))) {
+    if (out.length >= 3) break;
+    const w = BY[id]; if (!w) continue; const r = WSV.find(w), x = (r.own.find(z => z.exact) || r.other.find(z => z.exact));
+    if (x && !seen.has(x.v.id)) { seen.add(x.v.id); out.push({ id, k: 'v', u, m: 0, v: x.v.id }); }
+  }
+  return out;
+}
+function coBuildSheet(u) { return coSets()[u].filter(id => { const x = S.ws.w[id]; return !(x && x.d); }).slice(0, 10).map(id => ({ id, k: 's', u, m: 0 })); }
+function coBuildRecheck(n) {
+  const ids = (S.wr.ids.length ? S.wr.ids : wsFirstIds()).filter(id => { const x = S.wr.w[id]; return !(x && x.d); });
+  return shuffle(ids.slice()).slice(0, n).map(id => ({ id, k: 'r', u: coUnitOf(id), m: 0 }));
+}
+function coBuildExam() {
+  const units = []; for (let u = 1; u <= CO_N; u++) { const st = S.coach.u[u].st; if (st !== 'new') units.push(u); }
+  if (!units.length) units.push(1, 2, 3);
+  let ids = []; units.forEach(u => { ids = ids.concat(coSets()[u]); });
+  ids = shuffle(uniq(ids)).slice(0, 20);
+  const vs = shuffle(VERSES.map(v => v.id)).slice(0, 2);
+  return ids.map(id => ({ id, k: 'x', u: coUnitOf(id), m: 0 })).concat(vs.map(v => ({ id: '', k: 'xv', u: 0, m: 0, v })));
+}
+/* ph: teach · q (items) · uend · break · plan · exam_intro · exam_end · traps · done */
+function coStartUnit(u) { S.coach.pos = { u, ph: 'teach', t: 0, q: [], i: 0, seg: 'p', step: 'ask', need: {}, score: 0, total: 0, miss: [], rep: 0, done: [] }; if (S.coach.u[u].st === 'new') S.coach.u[u].st = 'learn'; save(); }
+function coEnsure() {
+  if (!S.coach.d1) S.coach.d1 = todayStr();
+  if (!S.coach.pos) coStartUnit(1);
+  const today = todayStr();
+  if (today !== S.coach.d1 && !(today in S.coach.ex) && S.coach.exAsk !== today && ['exam', 'exam_intro', 'exam_end'].indexOf(S.coach.pos.ph) < 0) { S.coach.exAsk = today; coExamIntro(); }
+}
+function coExamIntro() { S.coach.ret = JSON.parse(JSON.stringify(S.coach.pos)); S.coach.pos = { u: S.coach.pos.u, ph: 'exam_intro', t: 0, q: [], i: 0, seg: 'p', step: 'ask', need: {}, score: 0, total: 0, miss: [], rep: 0, done: [] }; save(); }
+function coExamBack() { S.coach.pos = S.coach.ret || null; S.coach.ret = null; if (!S.coach.pos) coStartUnit(1); save(); }
+function coItem() { const P = coPos(); return P.q[P.i] || null; }
+function coBeginSeg(seg) {
+  const P = coPos(), u = P.u;
+  if (seg === 'p') P.q = coBuildPractice(u);
+  else if (seg === 'v') P.q = coBuildVerse(u, P.done);
+  else if (seg === 's') P.q = coBuildSheet(u);
+  else if (seg === 'r') P.q = coBuildRecheck(40);
+  P.seg = seg; P.i = 0; P.step = 'ask'; P.need = {}; P.score = 0; P.total = 0; P.miss = []; P.fpick = null; P.typed = '';
+  if (!P.q.length) return coNextSeg();
+  P.ph = 'q'; save();
+}
+const CO_SEGS = ['p', 'v', 's'];
+function coNextSeg() {
+  const P = coPos(), k = CO_SEGS.indexOf(P.seg);
+  if (P.seg === 'p') { /* unit practice finished */
+    const pct = P.total ? P.score / P.total : 1, U = S.coach.u[P.u];
+    U.ok += P.score; U.n += P.total;
+    if (pct < .75 && P.rep < 1) { P.rep++; P.ph = 'again'; save(); return; }
+    if (pct >= .875) U.st = 'conf';
+  }
+  if (P.seg === 'r') { P.recheckDone = true; }
+  if (P.seg === 'r' || k === CO_SEGS.length - 1) { /* unit finished */
+    if ((P.u === 4 || P.u === 9) && !P.recheckDone && (S.wr.ids.length || wsFirstIds().length)) { coBeginSeg('r'); if (P.ph === 'q') { P.ph = 'rintro'; save(); } return; }
+    P.ph = 'uend'; save(); return;
+  }
+  coBeginSeg(CO_SEGS[k + 1]);
+  if (P.ph === 'q' && P.seg === 'v') { P.ph = 'vintro'; save(); }
+  if (P.ph === 'q' && P.seg === 's') { P.ph = 'sintro'; save(); }
+}
+function coAfterUnit() {
+  const P = coPos(), next = P.u + 1;
+  if (next > CO_N) { P.ph = 'traps'; save(); return; }
+  coStartUnit(next);
+  const d = S.coach.d1 ? Math.floor((new Date(todayStr()) - new Date(S.coach.d1)) / 864e5) + 1 : 1, today = todayStr();
+  if ((d === 1 && next === 6 || d === 2 && next > CO_N) && S.coach.plan[today] !== 1) { S.coach.plan[today] = 1; S.coach.pos.ph = 'plan'; save(); }
+}
+/* break every 25 minutes of study */
+function coMaybeBreak() {
+  const now = coNow(); if (!S.coach.brk || now - S.coach.brk > 60 * 60 * 1000) { S.coach.brk = now; return false; }
+  if (now - S.coach.brk > 25 * 60 * 1000) { S.coach.brk = now; S.coach.pos.ph0 = S.coach.pos.ph; S.coach.pos.ph = 'break'; save(); return true; }
+  return false;
+}
+/* ---------- answers ---------- */
+function coSheetApply(key, id, ok, how, typed) {
+  const D = S[key], x = D.w[id] || (D.w[id] = { a: 0, d: 0, f: 0, h: '', v: 0, c: 0, t: 0 });
+  if (x.d) return;
+  if (ok) { x.d = 1; x.h = how; x.f = x.a === 0 && !x.v ? 1 : 0; x.t = coNow(); }
+  else x.a++;
+  D.log.push({ t: coNow(), id, r: D.r, k: ok ? (how === 't' ? 'ok' : 'ky') : (how === 't' ? 'bad' : 'kn'), x: String(typed || '').slice(0, 200) }); if (D.log.length > 4000) D.log = D.log.slice(-4000);
+}
+function coVerdict(k) { /* k: right · wrong · close */
+  const P = coPos(), it = coItem(); if (!it) return;
+  const good = k === 'right';
+  P.total++; if (good) P.score++; else if (P.miss.indexOf(it.id || it.v) < 0) P.miss.push(it.id || it.v);
+  coLog({ id: it.id || '', v: it.v || '', u: it.u, m: it.m, ph: it.k, k, x: P.typed || '', f: P.fok == null ? null : P.fok ? 1 : 0, vs: P.vseen ? 1 : 0 });
+  if (it.k === 's') coSheetApply('ws', it.id, good, P.how || 'k', P.typed);
+  if (it.k === 'r') coSheetApply('wr', it.id, good, P.how || 'k', P.typed);
+  if (it.k === 'w' && good && P.done.indexOf(it.id) < 0) P.done.push(it.id);
+  /* A: a miss comes back 3 items later and again ~10 later; learned after 2 rights in a row */
+  const key = it.id || it.v;
+  if (it.k === 'w' || it.k === 's' || it.k === 'r') {
+    if (!good) { P.need[key] = 2; const c = Object.assign({}, it, { back: 1 }); P.q.splice(Math.min(P.i + 4, P.q.length), 0, c); P.q.splice(Math.min(P.i + 11, P.q.length), 0, Object.assign({}, c)); }
+    else if (P.need[key]) { P.need[key]--; if (!P.need[key]) { delete P.need[key]; P.q = P.q.filter((z, j) => j <= P.i || !(z.back && (z.id || z.v) === key)); } }
+  }
+  if (!good) { P.step = 'wrong'; P.wk = k; } else coAdvance();
+  save(); render();
+  if (!good) { const r = document.getElementById('corule'); if (r) r.scrollIntoView({ block: 'start', behavior: 'smooth' }); } else window.scrollTo(0, 0);
+}
+function coAdvance() {
+  const P = coPos(); P.i++; P.step = 'ask'; P.typed = ''; P.fpick = null; P.fok = null; P.vseen = false; P.how = ''; P.fopts = null; P.wk = null; P.exres = null;
+  if (P.i >= P.q.length) { if (P.ph === 'exam') { coExamEnd(); return; } if (P.mix) { P.ph = 'mixend'; save(); return; } coNextSeg(); }
+  coMaybeBreak();
+}
+function coExamEnd() {
+  const P = coPos(), pct = P.total ? Math.round(100 * P.score / P.total) : 0; S.coach.ex[todayStr()] = pct; P.ph = 'exam_end'; P.expct = pct; save();
+}
+/* ---------- the view ---------- */
+function coTop(t, sub) {
+  const P = coPos();
+  return '<div class="row cotop"><button class="btn sm ghost" data-act="coexit">‹ Exit</button><div class="grow"><b>' + t + '</b>' + (sub ? '<div class="muted small">' + sub + '</div>' : '') + '</div><button class="btn sm ghost" data-act="comenu" aria-label="Menu">☰</button></div>';
+}
+function coBar(btns) { return '<div class="cobar">' + btns + '</div>'; }
+function coProg() { const P = coPos(); return P.q.length ? '<div class="codots">' + P.q.map((z, j) => '<i class="' + (j < P.i ? 'd' : j === P.i ? 'c' : '') + (z.m ? ' m' : '') + '"></i>').join('') + '</div>' : ''; }
+const CO_SEGNAME = { p: 'Practice', v: 'In the verses', s: 'Word sheet – my not-yet words', r: 'Recheck – my ✓ words', x: 'Exam check' };
+function viewCoach() {
+  coEnsure();
+  const P = coPos(), U = CO_U[P.u] || CO_U[1];
+  if (V.coach === 'menu') return coMenu();
+  if (V.coach === 'traps' || P.ph === 'traps') return coTraps();
+  const unitLine = 'Form ' + P.u + ' of ' + CO_N + ' · ' + U.s;
+  if (P.ph === 'break') return coTop('Time for a break') + '<div class="card cocard"><h2>Good – 25 minutes done 🌿</h2><p>Stand up, drink water, look away from the screen for 5 minutes. Your place is saved.</p></div>' + coBar('<button class="btn pri" data-act="coresume">Continue</button>');
+  if (P.ph === 'plan') return coTop('Today\'s plan done') + '<div class="card cocard"><h2>That\'s today\'s plan ✓</h2><p>You can stop here. Sleep helps you keep what you learned. If you have energy, you can continue.</p></div>' + coBar('<button class="btn" data-act="coexit">Stop for today</button><button class="btn pri" data-act="coresume">Continue</button>');
+  if (P.ph === 'exam_intro') return coTop('Exam check', 'once a day') + '<div class="card cocard"><h2>Today\'s exam check</h2><p>20 words and 2 verses. <b>Type</b> each answer; it is marked strictly, like the exam. No "I know" here. This is your real score.</p></div>' + coBar('<button class="btn" data-act="coexskip">Later</button><button class="btn pri" data-act="coexgo">Start</button>');
+  if (P.ph === 'exam_end') return coTop('Exam check') + '<div class="card cocard"><h2>' + P.expct + '%' + (P.expct >= 85 ? ' 🎉' : '') + '</h2>' + bar(P.expct, 100, 'ok') + '<p class="mt">' + (P.expct >= 85 ? 'Exam level. Keep going.' : 'The missed words come back in your practice. Keep going.') + '</p>' + (P.miss.length ? '<p class="small muted">Missed: ' + P.miss.map(k => BY[k] ? esc(BY[k].ar) : esc(k)).join(' · ') + '</p>' : '') + '</div>' + coBar('<button class="btn pri" data-act="coexdone">Continue my study</button>');
+  if (P.ph === 'teach') {
+    const T = CO_TEACH[P.u]; if (P.t >= T.length || P.t < 0) P.t = 0; const t = P.t;
+    return coTop(U.n, unitLine + ' · ' + (t + 1) + ' / ' + T.length) + '<div class="card cocard coteach">' + T[t] + '</div>' +
+      (t === 0 ? '<div class="center small"><button class="btn sm ghost" data-act="coskip">Skip this form – I\'m confident</button></div>' : '') +
+      coBar((t > 0 ? '<button class="btn" data-act="coteach" data-arg="-1">‹ Back</button>' : '') + '<button class="btn pri" data-act="coteach" data-arg="1">' + (t + 1 < T.length ? 'Next' : 'Start practice') + '</button>');
+  }
+  if (P.ph === 'again') return coTop(U.n, unitLine) + '<div class="card cocard"><h2>' + P.score + ' / ' + P.total + '</h2><p>Let\'s do this form once more – it will stick. The rule first, then new words and your misses.</p><p class="sgkey">' + esc(CO_RULE[P.u]) + '</p></div>' + coBar('<button class="btn pri" data-act="coagain">Practise again</button>');
+  if (P.ph === 'vintro' || P.ph === 'sintro' || P.ph === 'rintro') {
+    const txt = { vintro: ['In the verses', 'Now the same kind of words inside the books\' verses. Say the meaning of the <b>highlighted</b> word in that verse, then check against the verse\'s own English (it may say "they" or "those who").'], sintro: ['Your not-yet words', 'Words of this form you have not got right yet in the Word sheet. Type the meaning, or press I know. They update your Word sheet.'], rintro: ['Recheck – your ✓ words', 'Words you got right on the first try. Quick check that they are still safe. Results go to your Recheck sheet.'] }[P.ph];
+    return coTop(U.n, unitLine) + '<div class="card cocard"><h2>' + txt[0] + '</h2><p>' + txt[1] + '</p><p class="muted small">' + P.q.length + ' items</p></div>' + coBar('<button class="btn ghost" data-act="cosegskip">Skip</button><button class="btn pri" data-act="cosegok">Start</button>');
+  }
+  if (P.ph === 'uend') {
+    const st = S.coach.u[P.u];
+    return coTop(U.n, unitLine) + '<div class="card cocard"><h2>Form ' + P.u + ' done ✓</h2><p>' + esc(U.n) + '</p><p class="small muted">All tries in this form: ' + st.ok + ' / ' + st.n + (st.st === 'conf' ? ' · ✓ confident' : '') + '</p>' + (P.u < CO_N ? '<p>Next: <b>' + esc(CO_U[P.u + 1].n) + '</b></p>' : '<p>All 9 forms done. Next: your "My traps" sheet.</p>') + '</div>' + coBar('<button class="btn pri" data-act="conextunit">Continue</button>');
+  }
+  if (P.ph === 'mixend') return coTop('Mixed practice') + '<div class="card cocard"><h2>' + P.score + ' / ' + P.total + '</h2><p>All 9 forms are done. Keep mixing until the exam: each set takes your traps first.</p></div>' + coBar('<button class="btn" data-act="cotraps">📌 My traps</button><button class="btn pri" data-act="cofinish">Another mixed set</button>');
+  if (P.ph === 'q' || P.ph === 'exam') return coItemView(unitLine);
+  return coTop('Form coach') + '<div class="card">Something went wrong with the place. <button class="btn sm" data-act="corestart">Start this form again</button></div>';
+}
+function coItemView(unitLine) {
+  const P = coPos(), it = coItem(); if (!it) { coAdvance(); return viewCoach(); }
+  const exam = P.ph === 'exam', segN = exam ? 'Exam check' : CO_SEGNAME[P.seg], sub = (exam ? 'Exam check' : unitLine) + ' · ' + segN;
+  let h = coTop(exam ? 'Exam check' : (it.m ? 'Practice' : CO_U[P.u].s), sub) + coProg();
+  /* verse items (verse step D and exam verses) */
+  if (it.k === 'v' || it.k === 'xv') return coVerseItem(it);
+  const w = BY[it.id]; if (!w) { coAdvance(); return viewCoach(); }
+  const r = fdRead(w), cat = r && fdCat(r), revealed = P.step !== 'ask' && P.step !== 'form';
+  h += '<div class="card cocard coword"><div class="muted small">' + esc(bookOf(w)) + (it.m && !exam ? '' : '') + '</div>';
+  h += '<div class="ar coar">' + (revealed && coMap(w).certain ? coWordHTML(w) : esc(w.ar)) + '</div>';
+  if (!exam) h += '<div class="center"><button class="btn sm ghost" data-act="coverse" data-arg="' + w.id + '">📜 Verse</button></div>';
+  /* C: name the form first (verbs, practice only) */
+  if (P.step === 'form' || (P.step === 'ask' && S.coach.ft && r && cat && it.k === 'w' && P.fpick == null && !exam)) {
+    if (!P.fopts) { const o = fdOptions(w); P.fopts = o; }
+    if (P.step !== 'form') P.step = 'form';
+    h += '<p class="center"><b>First: what kind, and who?</b></p><div class="opts">' + P.fopts.opts.map((o, k) => '<button class="opt" data-act="coform" data-arg="' + k + '">' + esc(o) + '</button>').join('') + '</div></div>';
+    return h + coBar('<button class="btn ghost" data-act="coformskip">Skip</button>');
+  }
+  if (P.fpick != null && P.fok === false && P.step === 'ask') {
+    h += '<div class="cofb bad"><b>It is: ' + esc(P.fopts.right) + '</b>' + (r ? legendHTML(r.hl) : '') + '<ol class="fdhow">' + (FD_HOW[cat] || []).map(t => '<li>' + t + '</li>').join('') + '</ol></div>';
+  } else if (P.fpick != null && P.fok && P.step === 'ask') h += '<div class="cofb ok">✓ ' + esc(P.fopts.right) + '</div>';
+  const typedOn = it.k === 's' || it.k === 'r' || it.k === 'x';
+  if (P.step === 'ask') {
+    h += typedOn || it.k === 'w' ? '<div class="row mt"><input class="wsin grow" id="coin" placeholder="' + (exam ? 'Type the meaning…' : 'Type the meaning (optional)…') + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" value="' + esc(P.typed || '') + '"></div>' : '';
+    h += '</div>';
+    return h + coBar(exam ? '<button class="btn pri" data-act="cocheck">Check</button>' : '<button class="btn" data-act="cocheck">Check</button><button class="btn pri" data-act="coknow">I know</button>');
+  }
+  /* revealed */
+  h += '<div class="cobook"><span class="muted small">Book</span><div>' + esc(w.en) + '</div></div>';
+  if (P.typed) h += '<div class="small">I wrote: <b>' + coDiff(P.typed, w.en) + '</b>' + (P.exres ? ' – <b style="color:var(--' + (P.exres === 'ok' ? 'ok' : 'bad') + ')">' + (P.exres === 'ok' ? 'right' : P.exres === 'near' ? 'one letter off (not right)' : 'not right') + '</b>' : '') + '</div>';
+  const model = coModel(w);
+  if (r && cat) h += '<div class="small mt"><b>' + esc(fdLabel(cat, r.person)) + '</b>' + (model ? ' · pattern <span class="ar" style="font-size:20px">' + esc(model) + '</span>' : '') + '</div>' + coChips(w);
+  h += '</div>';
+  if (P.step === 'wrong') {
+    const ru = it.u || P.u;
+    h += '<div class="card cocard" id="corule" style="border-left:4px solid var(--bad)"><b>' + (P.wk === 'close' ? '≈ Close – learn the book\'s exact words' : 'The rule again') + (it.m ? ' (' + esc(CO_U[ru].s) + ')' : '') + '</b><p class="sgkey" style="margin:8px 0">' + esc(CO_RULE[ru] || '') + '</p>' + (r && cat ? '<ol class="fdhow">' + (FD_HOW[cat] || []).map(t => '<li>' + t + '</li>').join('') + '</ol>' : '') +
+      (exam ? '' : '<label class="small muted" for="cothink">What did I think? (saved for my report)</label><input class="wsin" id="cothink" style="width:100%" placeholder="e.g. they took" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">') + '</div>';
+    return h + coBar('<button class="btn pri" data-act="cowrongnext">Next</button>');
+  }
+  if (exam) return h + coBar('<button class="btn pri" data-act="coexnext">Next</button>');
+  return h + coBar('<button class="btn ok" data-act="coright">✓ I was right</button><button class="btn" data-act="coclose">≈ Close</button><button class="btn bad" data-act="cowrong">✗ I was wrong</button>');
+}
+/* B: show the book's words that my answer did not have */
+function coDiff(typed, book) {
+  const mine = new Set(String(typed).toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean));
+  return esc(typed) + '</b><br><span class="muted">Book words I missed: </span>' + (String(book).split(/\s+/).filter(t => { const k = t.toLowerCase().replace(/[^a-z]/g, ''); return k && !mine.has(k); }).map(t => '<mark class="wsmk">' + esc(t) + '</mark>').join(' ') || '—') + '<b>';
+}
+function coVerseItem(it) {
+  const P = coPos(), v = VBY[it.v]; if (!v) { coAdvance(); return viewCoach(); }
+  const exam = it.k === 'xv', w = it.id ? BY[it.id] : null;
+  let marks = new Set(), raw = vArabic(v).split(/\s+/);
+  if (w) { const r = WSV.find(w), x = r.own.concat(r.other).find(z => z.v.id === v.id); if (x) { raw = x.raw; marks = x.marks; } }
+  let h = '<div class="card cocard"><div class="muted small">Book ' + v.book + ' · Lesson ' + v.lesson + ' · ' + esc(vRef(v)) + '</div><div class="wsvar" dir="rtl" lang="ar">' + raw.map((t, i) => marks.has(i) ? '<mark class="wsmk">' + esc(t) + '</mark>' : esc(t)).join(' ') + '</div>';
+  if (exam) {
+    if (P.step === 'ask') return coTop('Exam check', 'Exam check · verse') + coProg() + h + '<p><b>Translate the verse</b> (Level 1, word for word)</p><textarea class="wsin" id="coin" rows="3" style="width:100%" placeholder="Type the translation…"></textarea></div>' + coBar('<button class="btn pri" data-act="cocheck">Check</button>');
+    return coTop('Exam check', 'Exam check · verse') + coProg() + h + '<div class="cobook"><span class="muted small">Book</span><div>' + esc(v.en) + '</div></div><div class="small">My score: <b>' + P.vpct + '%</b> (85% = right)</div></div>' + coBar('<button class="btn pri" data-act="coexnext">Next</button>');
+  }
+  h += '<p><b>Meaning of the highlighted word in this verse?</b>' + (w ? ' <span class="muted small">(word list: think first!)</span>' : '') + '</p>';
+  if (P.step === 'ask') return coTop(CO_U[P.u].s, 'In the verses') + coProg() + h + '</div>' + coBar('<button class="btn pri" data-act="coknow">I know</button>');
+  h += '<div class="cobook"><span class="muted small">The verse\'s English</span><div>' + esc(v.en) + '</div>' + (w ? '<div class="small mt">Word list: <b>' + esc(w.en) + '</b></div>' : '') + '</div></div>';
+  if (P.step === 'wrong') return coTop(CO_U[P.u].s, 'In the verses') + coProg() + h + '<div class="card cocard"><p class="sgkey">' + esc(CO_RULE[P.u]) + '</p><label class="small muted" for="cothink">What did I think?</label><input class="wsin" id="cothink" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' + coBar('<button class="btn pri" data-act="cowrongnext">Next</button>');
+  return coTop(CO_U[P.u].s, 'In the verses') + coProg() + h + coBar('<button class="btn ok" data-act="coright">✓ I was right</button><button class="btn" data-act="coclose">≈ Close</button><button class="btn bad" data-act="cowrong">✗ I was wrong</button>');
+}
+function coMenu() {
+  const P = coPos();
+  let h = '<div class="row cotop"><button class="btn sm ghost" data-act="comenuclose">‹ Back to my study</button><b class="grow">Form coach</b></div><div class="card">';
+  for (let u = 1; u <= CO_N; u++) {
+    const st = S.coach.u[u], lab = { new: 'not started', learn: 'learning', conf: '✓ confident', skip: 'skipped' }[st.st];
+    h += '<div class="step' + (st.st === 'conf' || st.st === 'skip' ? ' done' : '') + '"><div class="n">' + (u === P.u ? '▶' : u) + '</div><div class="t"><b>' + esc(CO_U[u].n) + '</b><span class="muted small">' + lab + (st.n ? ' · ' + st.ok + ' / ' + st.n : '') + ' · ' + coSets()[u].length + ' words</span></div><button class="btn sm" data-act="cogo" data-arg="' + u + '">Go</button></div>';
+  }
+  h += '</div><div class="card"><div class="row"><span class="grow">Name the form first (verbs)</span><button class="btn sm ' + (S.coach.ft ? 'pri' : 'ghost') + '" data-act="coft">' + (S.coach.ft ? 'On' : 'Off') + '</button></div>' +
+    '<div class="row mt"><button class="btn sm" data-act="coexnow">Exam check now</button><button class="btn sm" data-act="cotraps">📌 My traps</button><button class="btn sm" data-act="coreport">Save coach report</button></div>' +
+    (Object.keys(S.coach.ex).length ? '<p class="small muted">Exam checks: ' + Object.keys(S.coach.ex).sort().map(d => d.slice(5) + ' ' + S.coach.ex[d] + '%').join(' · ') + '</p>' : '') + '</div>';
+  return h;
+}
+/* F: My traps – the 30 words missed most */
+function coTrapIds() {
+  const sc = {};
+  S.coach.log.forEach(e => { if (e.id && (e.k === 'wrong' || e.k === 'close')) sc[e.id] = (sc[e.id] || 0) + 2; });
+  Object.keys(S.ws.w).forEach(id => { const x = S.ws.w[id]; if (x.a) sc[id] = (sc[id] || 0) + x.a; });
+  Object.keys(S.wr.w).forEach(id => { const x = S.wr.w[id]; if (x.a) sc[id] = (sc[id] || 0) + 2 * x.a; });
+  return Object.keys(sc).filter(id => BY[id]).sort((a, b) => sc[b] - sc[a]).slice(0, 30);
+}
+function coTraps() {
+  const ids = coTrapIds(), by = {};
+  ids.forEach(id => { const u = coUnitOf(id); (by[u] = by[u] || []).push(id); });
+  let h = '<div class="row cotop noprint"><button class="btn sm ghost" data-act="cotrapsclose">‹ Back</button><b class="grow">📌 My traps</b><button class="btn sm" data-act="studyprint">Print</button></div>';
+  h += '<div class="card"><h2 style="margin-top:0">My traps – ' + esc(todayStr()) + '</h2><p class="muted small">The words I missed most (Form coach, Word sheet, Recheck), with the book meaning and the rule. Read this on the exam morning.</p></div>';
+  if (!ids.length) h += '<div class="card muted">No misses yet.</div>';
+  Object.keys(by).sort((a, b) => (+a || 99) - (+b || 99)).forEach(u => {
+    h += '<div class="card"><h2 style="margin-top:0;font-size:17px">' + (+u ? esc(CO_U[u].n) : 'Other words') + '</h2>' + (+u ? '<p class="sgkey small">' + esc(CO_RULE[u]) + '</p>' : '') + '<table class="sgt">' + by[u].map(id => '<tr><td class="ar" style="font-size:22px">' + esc(BY[id].ar) + '</td><td>' + esc(BY[id].en) + '</td></tr>').join('') + '</table></div>';
+  });
+  const P = coPos();
+  if (P.ph === 'traps' && V.coach !== 'traps') h += coBar('<button class="btn pri" data-act="cofinish">Done – mixed practice</button>');
+  return h;
+}
+function coReport() {
+  const q = x => '"' + String(x == null ? '' : x).replace(/"/g, '""').replace(/[\r\n]+/g, ' ') + '"';
+  const KN = { w: 'practice', v: 'verse step', s: 'word sheet', r: 'recheck', x: 'exam word', xv: 'exam verse' };
+  const rows = ['date_time,unit,unit_name,step,mixed_in,item_id,book,lesson,arabic,book_meaning,verdict,form_named_right,what_I_typed_or_thought,verse_seen'];
+  S.coach.log.forEach(e => {
+    const w = BY[e.id], v = VBY[e.v];
+    rows.push([new Date(e.t).toISOString().slice(0, 16).replace('T', ' '), e.u || '', e.u ? CO_U[e.u].s : '', KN[e.ph] || e.ph, e.m ? 'yes' : '', e.id || e.v, w ? w.book : v ? v.book : '', w ? w.lesson : v ? v.lesson : '', w ? w.ar : v ? vRef(v) : '', w ? w.en : v ? v.en : '', e.k, e.f == null ? '' : e.f ? 'yes' : 'no', e.x, e.vs ? 'yes' : ''].map(q).join(','));
+  });
+  const blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }), u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = 'mafaheem_coach_report_' + todayStr() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+  toast('Coach report saved');
+}
+function coTypedNow() { const i = document.getElementById('coin'); return i ? i.value.trim() : ''; }
+function coThinkSave() { const i = document.getElementById('cothink'), t = i ? i.value.trim() : ''; if (t) { const L = S.coach.log[S.coach.log.length - 1]; if (L) L.x = (L.x ? L.x + ' | ' : '') + t.slice(0, 200); } }
+const CO_ACT = {
+  coach: () => { openMain('learn'); V.coach = true; S.coach.brk = S.coach.brk && coNow() - S.coach.brk < 60 * 60 * 1000 ? S.coach.brk : coNow(); save(); render(); window.scrollTo(0, 0); },
+  coexit: () => { V.coach = null; render(); window.scrollTo(0, 0); },
+  comenu: () => { V.coach = 'menu'; render(); window.scrollTo(0, 0); },
+  comenuclose: () => { V.coach = true; render(); window.scrollTo(0, 0); },
+  coteach: a => { const P = coPos(), T = CO_TEACH[P.u]; P.t += +a; if (P.t < 0) P.t = 0; if (P.t >= T.length) { P.t = T.length - 1; coBeginSeg('p'); } save(); render(); window.scrollTo(0, 0); },
+  coskip: () => { const P = coPos(); S.coach.u[P.u].st = 'skip'; save(); coAfterUnit(); render(); window.scrollTo(0, 0); },
+  coagain: () => { const P = coPos(); P.ph = 'q'; coBeginSeg('p'); const miss = P.miss || []; render(); window.scrollTo(0, 0); },
+  cosegok: () => { coPos().ph = 'q'; save(); render(); window.scrollTo(0, 0); },
+  cosegskip: () => { const P = coPos(); P.ph = 'q'; P.i = P.q.length; if (P.seg === 'r') P.recheckDone = true; coNextSeg(); save(); render(); window.scrollTo(0, 0); },
+  conextunit: () => { coAfterUnit(); render(); window.scrollTo(0, 0); },
+  coresume: () => { const P = coPos(); P.ph = P.ph0 && P.ph0 !== 'break' ? P.ph0 : P.ph === 'plan' ? 'teach' : 'q'; P.ph0 = null; save(); render(); window.scrollTo(0, 0); },
+  coform: a => { const P = coPos(); P.fpick = +a; P.fok = P.fopts.opts[P.fpick] === P.fopts.right; P.step = 'ask'; save(); render(); },
+  coformskip: () => { const P = coPos(); P.fpick = -1; P.fok = null; P.step = 'ask'; render(); },
+  coknow: () => { const P = coPos(); P.typed = coTypedNow(); P.how = 'k'; P.step = 'reveal'; save(); render(); },
+  cocheck: () => {
+    const P = coPos(), it = coItem(), t = coTypedNow();
+    if (it.k === 'xv') { const v = VBY[it.v], r = judgeL1(v, t); P.vpct = Math.round(r.total); P.typed = t; P.step = 'reveal'; P.total++; const ok = P.vpct >= 85; if (ok) P.score++; else P.miss.push(it.v); coLog({ id: '', v: it.v, u: 0, m: 0, ph: 'xv', k: ok ? 'exam_ok' : 'exam_bad', x: t, f: null, vs: 0 }); save(); render(); return; }
+    if (!t) { toast('Type the meaning first' + (P.ph === 'exam' ? '' : ', or press I know')); return; }
+    const w = BY[it.id], j = judgeTyped(w, t); P.typed = t; P.how = 't'; P.exres = j;
+    if (P.ph === 'exam') { const ok = j === 'ok'; P.total++; if (ok) P.score++; else P.miss.push(it.id); coLog({ id: it.id, v: '', u: it.u, m: 0, ph: 'x', k: ok ? 'exam_ok' : 'exam_bad', x: t, f: null, vs: 0 }); record({ id: it.id, qt: 'type', rightLabel: w.en, rightKey: w.id }, ok, t, t); P.step = 'reveal'; save(); render(); return; }
+    record({ id: it.id, qt: 'type', rightLabel: w.en, rightKey: w.id }, j === 'ok', t, t);
+    if (j === 'ok') { coVerdict('right'); toast('✓ ' + w.en); return; }
+    P.step = 'reveal'; save(); render();
+  },
+  coright: () => coVerdict('right'),
+  cowrong: () => coVerdict('wrong'),
+  coclose: () => coVerdict('close'),
+  cowrongnext: () => { coThinkSave(); coAdvance(); save(); render(); window.scrollTo(0, 0); },
+  coexnext: () => { coAdvance(); save(); render(); window.scrollTo(0, 0); },
+  coverse: a => { const P = coPos(); P.vseen = true; const x = S.ws.w[a] || (S.ws.w[a] = { a: 0, d: 0, f: 0, h: '', v: 0, c: 0, t: 0 }); if (!x.d) x.v = 1; save(); WSK = 'ws'; wsShowVerses(a, false); },
+  coexgo: () => { const P = coPos(); P.ph = 'exam'; P.q = coBuildExam(); P.i = 0; P.step = 'ask'; P.score = 0; P.total = 0; P.miss = []; save(); render(); window.scrollTo(0, 0); },
+  coexskip: () => { coExamBack(); render(); window.scrollTo(0, 0); },
+  coexdone: () => { coExamBack(); render(); window.scrollTo(0, 0); },
+  coexnow: () => { coEnsure(); if (['exam', 'exam_intro', 'exam_end'].indexOf(coPos().ph) < 0) coExamIntro(); V.coach = true; render(); window.scrollTo(0, 0); },
+  cogo: a => { coStartUnit(+a); V.coach = true; render(); window.scrollTo(0, 0); },
+  coft: () => { S.coach.ft = !S.coach.ft; save(); render(); },
+  cotraps: () => { V.coach = 'traps'; render(); window.scrollTo(0, 0); },
+  cotrapsclose: () => { V.coach = coPos().ph === 'traps' ? null : 'menu'; render(); window.scrollTo(0, 0); },
+  coreport: () => coReport(),
+  cofinish: () => { coStartUnit(1); S.coach.pos.mix = true; V.coach = true; S.coach.pos.ph = 'q'; S.coach.pos.seg = 'p'; S.coach.pos.q = shuffle(coTrapIds().concat(coPickUnit(4, 6), coPickUnit(5, 4))).slice(0, 20).map(id => ({ id, k: 'w', u: coUnitOf(id) || 1, m: 1 })); S.coach.pos.i = 0; save(); render(); window.scrollTo(0, 0); },
+  corestart: () => { coStartUnit(coPos() ? coPos().u : 1); render(); }
+};
+Object.assign(ACT, CO_ACT);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target) return;
+  if (e.target.id === 'coin' && e.target.tagName === 'INPUT') { e.preventDefault(); ACT.cocheck(); }
+  else if (e.target.id === 'cothink') { e.preventDefault(); ACT.cowrongnext(); }
+});
+/* runs at start-up: own key lists only */
+function cleanCoach(o) {
+  const s = { u: {}, log: [], pos: null, ret: null, exAsk: '', ft: true, d1: '', ex: {}, brk: 0, plan: {} };
+  for (let u = 1; u <= 9; u++) s.u[u] = { st: 'new', ok: 0, n: 0 };
+  if (!isObj(o)) return s;
+  if (isObj(o.u)) for (let u = 1; u <= 9; u++) { const x = o.u[u]; if (isObj(x)) { const n = fixInt(x.n, 0, 1e6, 0); s.u[u] = { st: ['new', 'learn', 'conf', 'skip'].indexOf(x.st) >= 0 ? x.st : 'new', ok: Math.min(fixInt(x.ok, 0, 1e6, 0), n), n }; } }
+  const K = ['right', 'wrong', 'close', 'exam_ok', 'exam_bad'], PH = ['w', 'v', 's', 'r', 'x', 'xv'];
+  if (Array.isArray(o.log)) s.log = o.log.filter(e => isObj(e) && K.indexOf(e.k) >= 0 && (BY[e.id] || VBY[e.v])).slice(-5000).map(e => ({ t: fixInt(e.t, 0, 9e15, 0), id: BY[e.id] ? e.id : '', v: VBY[e.v] ? e.v : '', u: fixInt(e.u, 0, 9, 0), m: e.m ? 1 : 0, ph: PH.indexOf(e.ph) >= 0 ? e.ph : 'w', k: e.k, x: strOf(e.x, 400), f: e.f === 1 || e.f === 0 ? e.f : null, vs: e.vs ? 1 : 0 }));
+  s.ft = o.ft !== false;
+  s.d1 = /^\d{4}-\d\d-\d\d$/.test(o.d1) ? o.d1 : '';
+  if (isObj(o.ex)) Object.keys(o.ex).forEach(d => { if (/^\d{4}-\d\d-\d\d$/.test(d)) s.ex[d] = fixInt(o.ex[d], 0, 100, 0); });
+  if (isObj(o.plan)) Object.keys(o.plan).forEach(d => { if (/^\d{4}-\d\d-\d\d$/.test(d)) s.plan[d] = 1; });
+  s.brk = fixInt(o.brk, 0, 9e15, 0);
+  /* the place: keep it only when every part checks out, else start that unit again */
+  s.pos = coCleanPos(o.pos); s.ret = coCleanPos(o.ret); s.exAsk = /^\d{4}-\d\d-\d\d$/.test(o.exAsk) ? o.exAsk : '';
+  return s;
+}
+function coCleanPos(p) {
+  const PH = ['w', 'v', 's', 'r', 'x', 'xv']; let out = null;
+  if (isObj(p)) {
+    const u = fixInt(p.u, 1, 9, 1), PHS = ['teach', 'q', 'again', 'vintro', 'sintro', 'rintro', 'uend', 'break', 'plan', 'exam_intro', 'exam', 'exam_end', 'traps', 'mixend'];
+    const q = Array.isArray(p.q) ? p.q.filter(z => isObj(z) && PH.indexOf(z.k) >= 0 && (z.k === 'xv' ? !!VBY[z.v] : !!BY[z.id]) && (z.k !== 'v' || VBY[z.v])).map(z => ({ id: BY[z.id] ? z.id : '', k: z.k, u: fixInt(z.u, 0, 9, 0), m: z.m ? 1 : 0, v: VBY[z.v] ? z.v : undefined, back: z.back ? 1 : undefined })) : [];
+    if (PHS.indexOf(p.ph) >= 0) {
+      const ids = a => Array.isArray(a) ? a.filter(x => typeof x === 'string' && (BY[x] || VBY[x])).slice(0, 200) : [];
+      const s = {}; s.pos = { u, ph: p.ph, mix: !!p.mix, t: fixInt(p.t, 0, 9, 0), q, i: Math.min(fixInt(p.i, 0, 1e4, 0), q.length), seg: ['p', 'v', 's', 'r'].indexOf(p.seg) >= 0 ? p.seg : 'p', step: 'ask', need: {}, score: fixInt(p.score, 0, 1e4, 0), total: fixInt(p.total, 0, 1e4, 0), miss: ids(p.miss), rep: fixInt(p.rep, 0, 5, 0), done: ids(p.done), recheckDone: !!p.recheckDone, examAsked: /^\d{4}-\d\d-\d\d$/.test(p.examAsked) ? p.examAsked : '', ph0: PHS.indexOf(p.ph0) >= 0 ? p.ph0 : null, expct: fixInt(p.expct, 0, 100, 0) };
+      if (s.pos.score > s.pos.total) s.pos.score = s.pos.total;
+      if (isObj(p.need)) Object.keys(p.need).forEach(k => { if (BY[k] || VBY[k]) s.pos.need[k] = fixInt(p.need[k], 0, 2, 0); });
+      if ((s.pos.ph === 'q' || s.pos.ph === 'exam') && !q.length) s.pos.ph = 'teach';
+      out = s.pos;
+    }
+  }
+  return out;
+}
 
 /* ====================== VERSES (Stage 3) ====================== */
 /* Data: mafaheem_verses.json embedded unchanged. Level 1 = strict word for word; Level 2 = word for word with correct English grammar;
@@ -2855,7 +3396,7 @@ document.addEventListener('change', e => {
 });
 
 /*TESTHOOK*/
-if (location.hash === '#mf-selftest') window.__T = { WSV, wsStats, FD_FAM, fdFamilies, fdPool, fdOptions, fdRead, fdCat, wsFirstIds, getV: () => V, getWSU: () => WSU, spotItems, spotVerses, spotWords, L, lListOf, lEn, lGo, lStop, lNS, cleanListen, W, BY, VERSES, VBY, D, VLEVELS, qtypes, makeQ, judgeTyped, judgeL1, judgeL2, judgeL3, cleanState, defaults, vStore, dayVerseIds, dayVerseStat, mixedItems, stepStatus, isPhD, vPhd, rec, record, vRecord, vrec, fullMatch, accepted, render, emergency, ACT, getS: () => S, setS: x => { S = x; DM = dayMap(S.days); }, getSES: () => SES, getVS: () => VS, getDM: () => DM, getV: () => V, vTodo };
+if (location.hash === '#mf-selftest') window.__T = { coSets, coMap, coModel, coUnitOf, coTrapIds, CO_TEACH, WSV, wsStats, FD_FAM, fdFamilies, fdPool, fdOptions, fdRead, fdCat, wsFirstIds, getWSU: () => WSU, spotItems, spotVerses, spotWords, L, lListOf, lEn, lGo, lStop, lNS, cleanListen, W, BY, VERSES, VBY, D, VLEVELS, qtypes, makeQ, judgeTyped, judgeL1, judgeL2, judgeL3, cleanState, defaults, vStore, dayVerseIds, dayVerseStat, mixedItems, stepStatus, isPhD, vPhd, rec, record, vRecord, vrec, fullMatch, accepted, render, emergency, ACT, getS: () => S, setS: x => { S = x; DM = dayMap(S.days); }, getSES: () => SES, getVS: () => VS, getDM: () => DM, getV: () => V, vTodo };
 /*ENDTESTHOOK*/
 /* ====================== START ====================== */
 (function init() {

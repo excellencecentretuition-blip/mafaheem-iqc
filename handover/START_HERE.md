@@ -2,7 +2,7 @@
 
 Read this first, then `Mafaheem_Notes.md` (all stages, rules, decisions).
 
-**NEXT JOB (12 Dec 2026, urgent – exam close): build the Form Coach exactly as in `COACH-PLAN.md`, including the extra ideas A–F at its end** (one batch, then re-test everything: `tests/sheet2.mjs`, `tests/guide3.mjs`, the new `tests/coach.mjs`, and the older test files).
+**Form Coach built (Stage 13). Next: whatever Adeel asks after using it (he will share the coach report).**
 
 - `Mafaheem_Trainer_source.html` is the readable app. All changes are made here.
 - Build the file that goes online: `cd build && node build.mjs ../Mafaheem_Trainer_source.html ../mafaheem-trainer.html` (needs Node and esbuild). Copy the result to `index.html` on the `main` branch (that is what GitHub Pages shows).
