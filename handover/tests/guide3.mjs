@@ -20,7 +20,7 @@ for (const scheme of ['light', 'dark']) {
   // guide
   await p.click('[data-act="study"]');
   const gt = await p.textContent('#app');
-  check(tag('guide shows date and sections'), gt.includes('12 December 2026') && gt.includes('They all') && gt.includes('3‑day plan') && gt.includes('shall be requited'));
+  check(tag('guide shows date and sections'), gt.includes('12 December 2026') && gt.includes('They all') && gt.includes('My plan, in order') && gt.includes('Lessons') && gt.includes('shall be requited'));
   check(tag('guide no sideways scroll'), await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
   check(tag('print button'), await p.$('[data-act="studyprint"]'));
   if (scheme === 'light') { await p.screenshot({ path: '/home/claude/work/g1.png' }); await p.emulateMedia({ media: 'print' }); await p.pdf({ path: '/home/claude/work/guide.pdf', format: 'A4', printBackground: true }).catch(() => {}); await p.emulateMedia({ media: 'screen' }); }
