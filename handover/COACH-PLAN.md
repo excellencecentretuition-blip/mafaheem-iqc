@@ -75,3 +75,13 @@ C. **Name the form before the meaning (verbs only, on by default, can be switche
 D. **Verse step at the end of each unit:** 3 short pieces of the books' verses containing that unit's words (`WSV.find`), the word highlighted; he says the meaning of the highlighted word in that verse → reveal the verse's own English (the highlighted part bold) → ✓ / ≈ / ✗. This bridges words to verses (verse wording may differ from the word list, e.g. "they" not "they all", "those who" after الَّذِينَ).
 E. **Exam check (typed, strict):** 20 mixed words from confident units + 2 verses, typed answers marked by `judgeTyped` (no "I know"), shows % at the end; meant once a day from Day 2. Results in the coach log (`k: 'exam_ok' / 'exam_bad'`).
 F. **"My traps" sheet for the exam morning:** auto-built from his ✗ / ≈ answers (coach + Word sheet + Recheck): the 30 words he missed most, grouped by unit, each with the book meaning and the one-line rule; printable (same print CSS as the study guide).
+
+## MOST IMPORTANT (Adeel, 12 Dec 21:22): ONE continuous stream – no switching between parts
+He does not want to move between the guide, Form detective, Word sheet and Recheck himself. Build the coach as **one stream**:
+- The Learn tab (and the Today tab) shows ONE big button: **▶ Continue my study** (with "Step N of M · about X min left today"). It opens the stream exactly where he stopped.
+- The stream runs the whole plan in order by itself, one screen at a time, only Next / I know / ✓ / ≈ / ✗:
+  for each unit 1→9: teach screens → practice (with A–C) → verse step (D) → then that unit's **Word sheet not-yet words** (from `S.ws`, typed, strict, the same I know flow) → next unit.
+  Built into the stream: from unit 3 the mixed items; after unit 4 and after unit 9 a short **Recheck** block of ~40 of his first-try ✓ words (`S.wr` / `wsFirstIds`); the **Exam check** (E) appears by itself once a day from Day 2; the **My traps** sheet (F) is offered at the end.
+- Short "break" screens every ~25 minutes ("Good – 25 minutes done. Take 5 minutes."), and a "That's today's plan" screen when the day's part is done; he can always continue.
+- Results from the stream also update the Word sheet, Recheck and the normal word progress, so the separate parts stay correct if he ever opens them; but he never needs to.
+- The other parts (study guide, Form detective, Word sheet, Recheck) stay in the app, just lower on the Learn tab.
