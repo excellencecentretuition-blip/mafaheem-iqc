@@ -2,7 +2,7 @@
 
 Read this first, then `Mafaheem_Notes.md` (all stages, rules, decisions).
 
-**Form Coach built (Stage 13). Next: whatever Adeel asks after using it (he will share the coach report).**
+**Form Coach built (Stage 13). "🧭 Which meaning here?" built (Stage 14, 13 Dec). Next: whatever Adeel asks after using them (he will share the coach report).**
 
 - `Mafaheem_Trainer_source.html` is the readable app. All changes are made here.
 - Build the file that goes online: `cd build && node build.mjs ../Mafaheem_Trainer_source.html ../mafaheem-trainer.html` (needs Node and esbuild). Copy the result to `index.html` on the `main` branch (that is what GitHub Pages shows).
