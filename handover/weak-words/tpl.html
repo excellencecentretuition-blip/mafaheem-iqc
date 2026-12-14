@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My weak words: connections</title>
+<meta name="claude:search" content="A revision page for Qur'anic Arabic vocabulary from the Mafaheem e Qur'an books. It has verb-form rules, look-alike word pairs, the book's exact wording, and memory hook cards that link each word to its root or a familiar Urdu word. Cards can be hidden for self-testing and ticked when learned. Like flashcards with mnemonics.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1617);--ink:light-dark(#152022,#e6eeee);--mut:light-dark(#5b6b6d,#9fb0b2);--pri:light-dark(#0e4f54,#5fb3b9);--acc:light-dark(#d9482b,#ff8a6b);--pan:light-dark(#eaf3f3,#14262a);--line:light-dark(#cfe0e0,#26393c);--ok:light-dark(#1d7a46,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.ar{font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#0e4f54;color:#fff}
+header .wrap{padding-top:22px;padding-bottom:18px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 8px;font-weight:700}
+header p{margin:0;max-width:62ch;opacity:.92}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:15px}
+.stats b{font-size:24px;display:block;line-height:1.1}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
+nav a.on{background:#0e4f54;color:#fff}
+nav a span{font-size:13px;opacity:.8}
+</style>
+<header><div class="wrap">
+<h1>My weak words: make the connection</h1>
+<p>Built from the Word sheet, Recheck and Mistakes sheet of 14 Dec 2026. Each part fixes one kind of mistake. Tap <b>Test me</b> to hide the answers, then tap a card to check yourself.</p>
+<div class="stats"><div><b>209</b>weak words</div><div><b>5</b>form rules</div><div><b id="sp">19</b>look-alike pairs</div><div><b id="sb">15</b>book-word fixes</div><div><b id="sh">140</b>hook cards</div></div>
+</div></header>
+<nav><div class="wrap" id="tabs"></div></nav>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0}
+.bar .g{flex:1}
+.tg{border:2px solid var(--pri);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.tg.on{background:#0e4f54;color:#fff;border-color:#0e4f54}
+select,input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;min-height:44px}
+input{width:min(240px,100%)}
+.prog{font-size:14px;color:var(--mut)}
+section{padding-bottom:48px}
+h2{font-size:26px;line-height:1.15;margin:8px 0 6px}
+.lead{color:var(--mut);margin:0 0 16px;max-width:70ch}
+.hide{display:none!important}
+</style>
+<main class="wrap">
+<div class="bar"><button class="tg" id="test" aria-pressed="false">Test me</button><select id="bk" aria-label="Book"><option value="0">All books</option><option value="1">Book 1</option><option value="2">Book 2</option><option value="3">Book 3</option></select><button class="tg" id="todo" aria-pressed="false">Not ticked only</button><span class="g"></span><input id="q" type="search" placeholder="Search Arabic or English" aria-label="Search"><span class="prog" id="prog"></span></div>
+
+<style>
+.rule{border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden}
+.rule h3{margin:0;padding:14px 16px;background:var(--pan);font-size:19px;line-height:1.3}
+.rule h3 i{font-style:normal;color:var(--acc);margin-right:8px}
+.rule .how{padding:12px 16px 4px;margin:0}
+.ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;padding:12px 16px 16px}
+.e{border-radius:12px;background:var(--pan);padding:10px 12px;cursor:pointer}
+.e .ar{font-size:28px;line-height:1.5;text-align:right}
+.e .no{color:var(--acc);text-decoration:line-through;font-size:15px}
+.e .yes{color:var(--ok);font-weight:600}
+.allnote{border-left:4px solid var(--acc);background:var(--pan);padding:12px 16px;border-radius:0 12px 12px 0}
+</style>
+<section id="rules"><h2>Five form rules: about 40 of your typed misses</h2><p class="lead">You knew the meaning. The form (who, when, command or passive) went wrong. Red is what you wrote, green is the book.</p><div id="rl"></div><p class="allnote" id="all"></p></section>
+
+<style>
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.pc{border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer}
+.pc .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc .s{background:var(--pan);border-radius:12px;padding:10px;text-align:center}
+.pc .s .ar{font-size:32px;line-height:1.5}
+.pc .s.me{outline:2px solid var(--pri)}
+.pc .d{font-size:13px;color:var(--acc);font-weight:600}
+.pc .mn{font-weight:600}
+.pc .why{font-size:14px;color:var(--mut);margin-top:8px}
+</style>
+<section id="pairs" class="hide"><h2>Look-alike pairs: you caught the shape and took the twin</h2><p class="lead">The outlined word is yours to learn; the other is the twin you used. The orange note is the letter that tells them apart.</p><div class="pairs" id="pl"></div></section>
+
+<style>
+.bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.bw{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer}
+.bw .ar{font-size:28px;flex:none}
+.bw .no{color:var(--acc);text-decoration:line-through;font-size:15px}
+.bw .yes{color:var(--ok);font-weight:600}
+</style>
+<section id="book" class="hide"><h2>Right idea, not the book's word</h2><p class="lead">You understood these. In the exam only the book's word counts, so learn its exact wording.</p><div class="bk" id="bl"></div></section>
+
+<style>
+.hooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.hc{border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;position:relative}
+.hc.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.hc .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hc .ar{font-size:34px;line-height:1.4}
+.hc .id{font-size:13px;color:var(--mut)}
+.hc .rt{font-size:15px;color:var(--mut)}
+.hc .rt .ar{font-size:18px;font-weight:500}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--pan);color:var(--pri);white-space:nowrap}
+.tag.s{color:var(--acc)}
+.hc .lk{font-weight:600}
+.hc .pic{font-size:15px}
+.hc .mn{color:var(--ok);font-weight:700;font-size:17px}
+.tick{align-self:flex-start;border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;min-height:44px;font-size:14px;font-weight:600}
+.hc.done .tick{background:var(--ok);color:#fff;border-color:var(--ok)}
+.ans{transition:opacity .15s}
+body.t .hid .ans{opacity:0;pointer-events:none}
+.empty{color:var(--mut);padding:20px 0}
+</style>
+<section id="hooks" class="hide"><h2>Hook cards: a connection for every word you didn't know</h2><p class="lead">In lesson order. <b>root</b> = a real Arabic root link (strongest). <b>sound</b> = a memory trick where no root link exists. Say the link, picture it, then the book meaning.</p><div class="hooks" id="hl"></div></section>
+</main>
+<script>
+{
+const D=__DATA__;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=[['rules','Form rules',D.R.length],['pairs','Pairs',D.P.length],['book','Book word',D.B.length],['hooks','Hooks',D.H.length]];
+let K={};try{K=JSON.parse(localStorage.getItem('mf_hook_ticks')||'{}')}catch(e){}
+const saveK=()=>{try{localStorage.setItem('mf_hook_ticks',JSON.stringify(K))}catch(e){}};
+document.getElementById('tabs').innerHTML=T.map(t=>`<a href="#${t[0]}" data-v="${t[0]}">${t[1]} <span>${t[2]}</span></a>`).join('');
+document.getElementById('rl').innerHTML=D.R.map((r,i)=>`<div class="rule"><h3><i>${i+1}</i>${esc(r.n)}</h3><p class="how">${esc(r.how)}</p><div class="ex">${r.ex.map(e=>`<div class="e hid"><div class="ar">${esc(e[0])}</div><div class="ans">${e[1]!=='—'?`<div class="no">${esc(e[1])}</div>`:''}<div class="yes">${esc(e[2])}</div></div></div>`).join('')}</div></div>`).join('');
+document.getElementById('all').textContent=D.A;
+document.getElementById('pl').innerHTML=D.P.map(p=>`<div class="pc hid"><div class="two"><div class="s me"><div class="ar">${esc(p[0])}</div><div class="d">${esc(p[1])}</div><div class="ans mn">${esc(p[2])}</div></div><div class="s"><div class="ar">${esc(p[3])}</div><div class="d">${esc(p[4])}</div><div class="ans mn">${esc(p[5])}</div></div></div><div class="why">${esc(p[6])}</div></div>`).join('');
+document.getElementById('bl').innerHTML=D.B.map(b=>`<div class="bw hid"><div class="ar">${esc(b[0])}</div><div class="ans"><div class="no">${esc(b[1])}</div><div class="yes">${esc(b[2])}</div></div></div>`).join('');
+const hl=document.getElementById('hl');
+const card=h=>`<div class="hc hid${K[h.id]?' done':''}" data-id="${h.id}" data-b="${h.b}" data-s="${esc((h.ar+' '+h.m+' '+h.l+' '+h.p).toLowerCase())}"><div class="top"><span class="id">${h.id}</span><span class="tag${h.t==='s'?' s':''}">${h.t==='s'?'sound':'root'}</span></div><div class="ar">${esc(h.ar)}</div><div class="ans"><div class="rt">root <span class="ar">${esc(h.r)}</span></div><div class="lk">${esc(h.l)}</div><div class="pic">${esc(h.p)}</div><div class="mn">${esc(h.m)}</div></div><button class="tick" data-k="${h.id}">${K[h.id]?'Got it ✓':'Tick when learned'}</button></div>`;
+hl.innerHTML=D.H.map(card).join('');
+const st={test:false,todo:false,bk:'0',q:''};
+function prog(){const n=D.H.filter(h=>K[h.id]).length;document.getElementById('prog').textContent=n+' of '+D.H.length+' hooks learned'}
+function filt(){let shown=0;for(const c of hl.children){if(!c.dataset.id)continue;const ok=(st.bk==='0'||c.dataset.b===st.bk)&&(!st.todo||!K[c.dataset.id])&&(!st.q||c.dataset.s.includes(st.q));c.classList.toggle('hide',!ok);if(ok)shown++}
+ let e=document.getElementById('hemp');if(!shown){if(!e){e=document.createElement('p');e.id='hemp';e.className='empty';hl.after(e)}e.textContent='No cards match.'}else if(e)e.remove();
+ for(const sel of ['.e','.pc','.bw']){for(const c of document.querySelectorAll(sel)){c.classList.toggle('hide',!!st.q&&!c.textContent.toLowerCase().includes(st.q))}}}
+function view(){const v=(location.hash||'#rules').slice(1);const ok=T.some(t=>t[0]===v)?v:'rules';for(const t of T)document.getElementById(t[0]).classList.toggle('hide',t[0]!==ok);for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===ok);
+ for(const x of ['bk','todo'])document.getElementById(x).classList.toggle('hide',ok!=='hooks');document.getElementById('prog').classList.toggle('hide',ok!=='hooks')}
+addEventListener('hashchange',()=>{view();scrollTo(0,0)});
+const tg=(id,k)=>{const b=document.getElementById(id);b.onclick=()=>{st[k]=!st[k];b.classList.toggle('on',st[k]);b.setAttribute('aria-pressed',st[k]);if(k==='test'){document.body.classList.toggle('t',st.test);for(const c of document.querySelectorAll('.e,.pc,.bw,.hc'))c.classList.add('hid')}filt()}};
+tg('test','test');tg('todo','todo');
+document.getElementById('bk').onchange=e=>{st.bk=e.target.value;filt()};
+document.getElementById('q').oninput=e=>{st.q=e.target.value.trim().toLowerCase();filt()};
+document.addEventListener('click',e=>{const t=e.target.closest('.tick');if(t){const id=t.dataset.k;K[id]=!K[id];if(!K[id])delete K[id];saveK();const c=t.closest('.hc');c.classList.toggle('done',!!K[id]);t.textContent=K[id]?'Got it ✓':'Tick when learned';prog();if(st.todo)filt();return}
+ const c=e.target.closest('.e,.pc,.bw,.hc');if(c&&st.test)c.classList.toggle('hid')});
+view();prog();filt();
+}
+</script>
+</body></html>

@@ -2,7 +2,7 @@
 
 Read this first, then `Mafaheem_Notes.md` (all stages, rules, decisions).
 
-**Form Coach built (Stage 13). "🧭 Which meaning here?" built (Stage 14, 13 Dec). Next: whatever Adeel asks after using them (he will share the coach report).**
+**Next: build Stage 15 "🔗 My weak words" as in `WEAK-WORDS-PLAN.md` (data in `weak-words/`).** Form Coach (13) and "Which meaning here?" (14) are built.
 
 - `Mafaheem_Trainer_source.html` is the readable app. All changes are made here.
 - Build the file that goes online: `cd build && node build.mjs ../Mafaheem_Trainer_source.html ../mafaheem-trainer.html` (needs Node and esbuild). Copy the result to `index.html` on the `main` branch (that is what GitHub Pages shows).
