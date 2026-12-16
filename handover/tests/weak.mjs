@@ -38,7 +38,7 @@ for (const scheme of ['light', 'dark']) {
     return { n: keys.length, bad, hookBad, opt: [...new Set(opt)], bookW, selfOk, R: T.WW.R.length, P: T.WW.P.length, B: T.WW.B.length, H: T.WW.H.length };
   });
   check(tag('data: 5 rules, 19 pairs, 15 book words, 140 hooks'), d.R === 5 && d.P === 19 && d.B === 15 && d.H === 140, d);
-  check(tag('every item key resolves (28 + 38 + 15 + 140)'), d.n === 221 && !d.bad.length, d);
+  check(tag('every item key resolves (28 + 38 + 260 + 94 + 15 + 140)'), d.n === 575 && !d.bad.length, d);
   check(tag('hooks match the word list exactly (Arabic and meaning)'), !d.hookBad.length, d.hookBad);
   check(tag('form-rule choices: 3 different, book meaning included'), !d.opt.length, d.opt);
   check(tag('book words found in the word list'), d.bookW >= 14, d.bookW);
@@ -61,7 +61,7 @@ for (const scheme of ['light', 'dark']) {
   if (scheme === 'light') await p.screenshot({ path: '/home/claude/work/ww_rules.png' });
   for (const [tab, n] of [['pairs', 38], ['book', 15], ['hooks', 140]]) {
     await p.click('[data-act="wwtab"][data-arg="' + tab + '"]');
-    check(tag(tab + ' tab: ' + n + ' cards'), (await p.$$('.wwc[data-act="wwflip"]')).length === n, (await p.$$('.wwc[data-act="wwflip"]')).length);
+    check(tag(tab + ' tab: ' + n + ' cards'), (await p.$$('.wwc[data-act="wwflip"]:not(.wwhk)')).length === n, (await p.$$('.wwc[data-act="wwflip"]:not(.wwhk)')).length);
     check(tag('no sideways scroll – ' + tab), await noSide(p));
     if (scheme === 'light') await p.screenshot({ path: '/home/claude/work/ww_' + tab + '.png' });
   }
@@ -161,16 +161,16 @@ for (const scheme of ['light', 'dark']) {
   await p.click('[data-act="wwgo"][data-arg="mix"]');
   const mk = await p.evaluate(() => window.__T.getV().ww.keys.slice());
   const parts = k => k[0];
-  check(tag('mixed: 22 items from all 4 parts'), mk.length === 22 && ['R', 'P', 'B', 'H'].every(x => mk.some(k => k[0] === x)), mk);
+  check(tag('mixed: 26 items from all parts'), mk.length === 26 && ['R', 'P', 'L', 'M', 'B', 'H'].every(x => mk.some(k => k[0] === x)), mk);
   await answerAll(p, 'right');
-  check(tag('mixed end screen'), /22 \/ 22/.test(await app(p)));
+  check(tag('mixed end screen'), /26 \/ 26/.test(await app(p)));
   check(tag('no page errors'), !p.errors.length, p.errors);
   // report
   await p.click('[data-act="wwhome"]');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="wwreport"]')]);
   check(tag('report file name'), /^mafaheem_weak_words_\d{4}-\d{2}-\d{2}\.csv$/.test(dl.suggestedFilename()), dl.suggestedFilename());
   const csv = fs.readFileSync(await dl.path(), 'utf8').replace(/^﻿/, '').split('\r\n');
-  check(tag('report: header + 221 rows'), csv.length === 222 && csv[0].startsWith('part,item_id,word_id'), csv.length);
+  check(tag('report: header + 575 rows'), csv.length === 576 && csv[0].startsWith('part,item_id,word_id'), csv.length);
   check(tag('report: tests and answers per item'), csv.some(r => r.includes('"H:04.06"') && r.includes('guidanse ✗')) && csv.some(r => r.includes('"Book word"') && r.includes('"right"')));
   // mistakes sheet
   await p.click('#btnMore').catch(() => {});

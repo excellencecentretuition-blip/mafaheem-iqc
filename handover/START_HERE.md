@@ -2,7 +2,7 @@
 
 Read this first, then `Mafaheem_Notes.md` (all stages, rules, decisions).
 
-**Next: Adeel uses "🔗 My weak words" (Stage 15, built) and shares its report + a new mistakes sheet; then analyse and plan the next step.** Form Coach (13), "Which meaning here?" (14) and My weak words (15) are built.
+**Next: Stage 16b – word hooks for Book 1 (237 words without a hook), then 16c Book 2 (161), 16d Book 3 (254). See "Stage 16a result" at the end of `Mafaheem_Notes.md`.** Built: Form Coach (13), Which meaning here? (14), My weak words (15), pair + rule hooks shown everywhere (16a).
 
 - `Mafaheem_Trainer_source.html` is the readable app. All changes are made here.
 - Build the file that goes online: `cd build && node build.mjs ../Mafaheem_Trainer_source.html ../mafaheem-trainer.html` (needs Node and esbuild). Copy the result to `index.html` on the `main` branch (that is what GitHub Pages shows).

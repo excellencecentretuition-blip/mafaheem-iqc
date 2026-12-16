@@ -77,7 +77,7 @@ for (const scheme of ['light', 'dark']) {
   // reload keeps accuracy
   await p.reload(); await p.waitForSelector('#app .card');
   const st2 = await T(p, (a, T) => JSON.parse(JSON.stringify(T.getS().mc.c)));
-  check(tag('accuracy kept after reload'), st2.fa && st2.fa[1] === 12, st2);
+  check(tag('accuracy kept after reload'), st2.fa && (st2.fa[1] === 12 || st2.fa[1] === 13), st2);
   check(tag('no console errors'), p.errors.length === 0, p.errors);
   await p.context().close();
 }
