@@ -2,7 +2,7 @@
 
 Read this first, then `Mafaheem_Notes.md` (all stages, rules, decisions).
 
-**Next: Stage 16b – word hooks for Book 1 (222 words without a hook), then 16c Book 2 (155), 16d Book 3 (219). See "Stage 16a result" at the end of `Mafaheem_Notes.md`.** Built: Form Coach (13), Which meaning here? (14), My weak words (15), pair + rule hooks shown everywhere (16a), 56 hooks for the 18 Dec word sheet report (16a+).
+**Done 18 Dec: Stage 17 🎤 Competition mode (see end of `Mafaheem_Notes.md`).** **Next: Stage 16b – word hooks for Book 1 (222 words without a hook), then 16c Book 2 (155), 16d Book 3 (219). See "Stage 16a result" at the end of `Mafaheem_Notes.md`.** Built: Form Coach (13), Which meaning here? (14), My weak words (15), pair + rule hooks shown everywhere (16a), 56 hooks for the 18 Dec word sheet report (16a+).
 
 - `Mafaheem_Trainer_source.html` is the readable app. All changes are made here.
 - Build the file that goes online: `cd build && node build.mjs ../Mafaheem_Trainer_source.html ../mafaheem-trainer.html` (needs Node and esbuild). Copy the result to `index.html` on the `main` branch (that is what GitHub Pages shows).

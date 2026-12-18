@@ -194,6 +194,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .hide{display:none!important}
 .mt{margin-top:12px}.mt2{margin-top:20px}
 a{color:var(--pri2)}
+.cpstage{text-align:center;padding:18px 8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--soft);margin-top:10px}.cpclock{font-size:34px;font-weight:800;color:var(--pri);font-variant-numeric:tabular-nums}.cpclock.cplow{color:var(--bad)}.cpsay{font-weight:700;margin-top:4px}.cptime{text-align:center;padding:8px;margin:8px 0;border-radius:10px;background:var(--soft)}.cphist{padding:2px 4px 10px 14px;border-left:3px solid var(--line);margin:0 0 6px 8px}.cphrow{padding:6px 0;border-bottom:1px dashed var(--line)}
 .vtext{text-align:right;padding:10px 4px 6px;line-height:2.15;word-spacing:.08em}
 textarea#vans{font-size:17px;line-height:1.5;min-height:96px;resize:vertical;text-align:left;margin-top:8px}
 .vbook{font-size:16px;line-height:2;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
@@ -360,7 +361,7 @@ W.forEach(w => { w.unsafe = (w.check || []).some(c => !OKCHECK.test(c)); w.rootQ
 /* ====================== STORAGE ====================== */
 const KEY = 'mafaheem_trainer_v1';
 let storageOK = true;
-function defaults() { return { v: 1, days: 10, day: 1, theme: 'auto', sd: {}, plan: {}, seen: {}, prog: {}, log: [], notes: [], acc: {}, best: {}, qs: {}, imported: false, vp: {}, vp2: {}, vp3: {}, vlog: [], vlevel: 1, listen: cleanListen(null), mlog: [], fd: { c: {} }, mc: { c: {}, m: [] }, ww: { k: {}, c: {}, log: [] }, coach: cleanCoach(null), ws: wsEmpty(), wr: Object.assign(wsEmpty(), { ids: [], src: '' }) }; }
+function defaults() { return { v: 1, days: 10, day: 1, theme: 'auto', sd: {}, plan: {}, seen: {}, prog: {}, log: [], notes: [], acc: {}, best: {}, qs: {}, imported: false, vp: {}, vp2: {}, vp3: {}, vlog: [], vlevel: 1, listen: cleanListen(null), cp: cleanCp(null), mlog: [], fd: { c: {} }, mc: { c: {}, m: [] }, ww: { k: {}, c: {}, log: [] }, coach: cleanCoach(null), ws: wsEmpty(), wr: Object.assign(wsEmpty(), { ids: [], src: '' }) }; }
 /* ---- validation of saved progress (read from the browser at start-up, and from a restored backup file) ---- */
 const THEMES = ['auto', 'light', 'dark'];
 const QTS = ['type', 'pick', 'rev', 'who', 'when', 'form', 'make', 'gender', 'number', 'plural', 'pkind', 'pperson', 'root', 'fam'];
@@ -387,6 +388,22 @@ function cleanListen(o) {
   if (isObj(o.done)) Object.keys(o.done).forEach(k => { if (!lKeyOk(k) || !Array.isArray(o.done[k])) return; const ns = Math.max(1, Math.ceil(lListOf(k).length / 5)); d.done[k] = Array.from(new Set(o.done[k].filter(n => isInt(n, 0, ns - 1)))).sort((a, b) => a - b); });
   return d;
 }
+/* competition mode: settings and scores (Stage 17); every field checked like the rest */
+function cleanCp(o) {
+  const d = { books: [1, 2, 3], size: 10, lim: 0, p: { 1: {}, 2: {}, 3: {} } };
+  if (!isObj(o)) return d;
+  if (Array.isArray(o.books)) { const b = [1, 2, 3].filter(k => o.books.indexOf(k) >= 0); if (b.length) d.books = b; }
+  d.size = o.size === 5 ? 5 : 10; d.lim = [0, 30, 45, 60, 90].indexOf(o.lim) >= 0 ? o.lim : 0;
+  if (isObj(o.p)) [1, 2, 3].forEach(l => {
+    const m = o.p[l]; if (!isObj(m)) return;
+    Object.keys(m).forEach(id => {
+      const x = m[id]; if (!VBY[id] || !isObj(x)) return;
+      d.p[l][id] = { n: fixInt(x.n, 0, 1e6, 0), best: x.best == null ? null : fixInt(x.best, 0, 100, null), bt: x.bt == null ? null : fixInt(x.bt, 0, 1e5, null), w: fixInt(x.w, 0, 1e4, 0), ex: fixInt(x.ex, 0, 1e6, 0),
+        h: (Array.isArray(x.h) ? x.h : []).filter(isObj).slice(-20).map(e => ({ d: fixInt(e.d, 0, 9e15, 0), s: fixInt(e.s, 0, 100, 0), t: fixInt(e.t, 0, 1e5, 0), rp: fixInt(e.rp, 0, 1000, 0), x: strOf(e.x, 500), k: ['ok', 'skip', 'up'].indexOf(e.k) >= 0 ? e.k : 'ok' })) };
+    });
+  });
+  return d;
+}
 function cleanState(o, strict) {
   if (!isObj(o)) return null;
   if (strict) {
@@ -403,6 +420,7 @@ function cleanState(o, strict) {
     if ('fd' in o && !isObj(o.fd)) return null;
     if ('coach' in o && !isObj(o.coach)) return null;
     if ('ww' in o && !isObj(o.ww)) return null;
+    if ('cp' in o && !isObj(o.cp)) return null;
   }
   const s = defaults();
   s.days = fixInt(o.days, 3, 32, 10); s.day = fixInt(o.day, 1, s.days, 1);
@@ -437,6 +455,7 @@ function cleanState(o, strict) {
   });
   if (Array.isArray(o.vlog)) s.vlog = o.vlog.filter(e => isObj(e) && typeof e.id === 'string' && VBY[e.id]).slice(-1000).map(e => ({ t: fixInt(e.t, 0, 9e15, 0), id: e.id, l: fixInt(e.l, 1, 3, 1), s: fixInt(e.s, 0, 100, 0), miss: (Array.isArray(e.miss) ? e.miss : []).filter(m => typeof m === 'string').slice(0, 12).map(m => m.slice(0, 40)) }));
   s.listen = cleanListen(o.listen);
+  s.cp = cleanCp(o.cp); /* competition mode */
   s.ws = cleanWs(o.ws); /* word sheet */
   s.wr = cleanWr(o.wr); /* recheck sheet of first-try ✓ words */
   s.fd = cleanFd(o.fd); /* form detective accuracy */
@@ -1219,7 +1238,7 @@ function finishSession() {
 
 /* ====================== UI ====================== */
 const APP = $('#app');
-let V = { tab: 'today', detail: null, more: false, guide: false, listen: false, sheet: false, study: false, fd: null, mc: null, ww: null, coach: null, lesson: 1, q: '', scope: 'today', vbook: 1, vlesson: 1 };
+let V = { tab: 'today', detail: null, more: false, guide: false, listen: false, comp: false, cpbook: 1, cplesson: null, cpopen: null, sheet: false, study: false, fd: null, mc: null, ww: null, coach: null, lesson: 1, q: '', scope: 'today', vbook: 1, vlesson: 1 };
 let DECK = null;
 function applyTheme() { document.documentElement.setAttribute('data-theme', S.theme || 'auto'); }
 function toast(msg) { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
@@ -1502,6 +1521,8 @@ function renderMain() {
   applyTheme();
   if (V.listen && (DECK || VS || SES || V.guide || V.more || V.tab !== 'verses')) V.listen = false;
   if (!V.listen && L.playing) lStop();
+  if (V.comp && (DECK || SES || V.guide || V.more || V.tab !== 'verses')) V.comp = false;
+  if (!(VS && VS.comp)) cpStop();
   if (DECK) { renderDeck(); return; }
   if (VS) { renderVerse(); return; }
   if (SES) { renderSession(); return; }
@@ -1512,6 +1533,7 @@ function renderMain() {
   if (V.guide) h = viewGuide();
   else if (V.more) h = viewMore();
   else if (V.listen) h = viewListen();
+  else if (V.comp && V.tab === 'verses') h = viewComp();
   else h = V.tab === 'today' ? viewToday() : V.tab === 'learn' ? viewLearn() : V.tab === 'drills' ? viewDrills() : V.tab === 'test' ? viewTest() : V.tab === 'verses' ? viewVerses() : viewMist();
   if (!V.guide && !V.more && V.tab === 'today') h += '<div class="card"><div class="step"><div class="t"><b>How to use this app</b><span class="muted small">A short picture guide</span></div><button class="btn sm pri" data-act="guide">Open</button></div></div>';
   APP.innerHTML = h;
@@ -1519,7 +1541,7 @@ function renderMain() {
   const rf = $('#restoreFile'); if (rf) rf.addEventListener('change', restoreFile);
   if (V.ww && !V.guide && !V.more && V.tab === 'learn' && !V.detail) wwBind();
 }
-function openMain(tab) { V.coach = null; document.body.classList.remove('coachon'); V.sheet = false; WSK = 'ws'; V.study = false; V.fd = null; V.mc = null; V.ww = null; { const m = document.getElementById('wsmodal'); if (m) m.remove(); } V.listen = false; SES = null; DECK = null; VS = null; VPARK = null; V.tab = tab; V.detail = null; V.more = false; V.guide = false; render(); window.scrollTo(0, 0); }
+function openMain(tab) { V.coach = null; document.body.classList.remove('coachon'); V.sheet = false; WSK = 'ws'; V.study = false; V.fd = null; V.mc = null; V.ww = null; { const m = document.getElementById('wsmodal'); if (m) m.remove(); } V.listen = false; V.comp = false; SES = null; DECK = null; VS = null; VPARK = null; V.tab = tab; V.detail = null; V.more = false; V.guide = false; render(); window.scrollTo(0, 0); }
 
 /* ====================== ACTIONS ====================== */
 function stepSession(kind) {
@@ -1633,7 +1655,7 @@ function restoreFile(e) {
 /* if a screen cannot be drawn, show this page instead of a blank screen */
 function emergency(err) {
   try { console.error(err); } catch (x) { }
-  SES = null; DECK = null; VS = null; VPARK = null;
+  SES = null; DECK = null; VS = null; VPARK = null; try { cpStop(); } catch (x) { }
   const nav = document.getElementById('nav'); if (nav) nav.classList.add('hide');
   APP.innerHTML = '<div class="card center"><h2>Something went wrong</h2><p class="muted">This screen could not be shown. Try Reload first. If it fails again, Reset clears the saved progress on this device and starts again.</p><div class="opts"><button class="btn pri" data-act="emreload">Reload</button><button class="btn" style="color:var(--bad)" data-act="emreset">Reset</button></div><p class="small muted">After a Reset you can bring your progress back with a saved backup (⚙ → Restore backup).</p></div>';
 }
@@ -3467,6 +3489,7 @@ function vRef(v) { return esc(v.ref) + (v.exercise ? ' · Ex ' + v.exercise : ''
 function viewVerses() {
   const lv = VLEVELS[S.vlevel] || VLEVELS[1];
   let h = '<div class="card"><div class="row"><div class="grow"><b>🎧 Listen mode</b><div class="muted small">Hear the verses in sessions of 5</div></div><button class="btn sm pri" data-act="lopen">Open</button></div></div>';
+  h += '<div class="card"><div class="row"><div class="grow"><b>🎤 Competition mode</b><div class="muted small">Hear the verse, write it, timed. No hints.</div></div><button class="btn sm pri" data-act="cpopenhome">Open</button></div></div>';
   h += '<div class="card"><div class="seg">' + [1, 2, 3].map(k => '<button data-act="vlevel" data-arg="' + k + '" class="' + (S.vlevel === k ? 'on' : '') + '"' + (VLEVELS[k].ready ? '' : ' disabled style="opacity:.5"') + '>' + VLEVELS[k].name + (VLEVELS[k].ready ? '' : ' · later') + '</button>').join('') + '</div>' +
     '<div class="small mt"><b>' + esc(lv.long) + '.</b> <span class="muted">' + esc(lv.rule) + '</span></div></div>';
   const st = vAllStats(), nl = vNextLesson();
@@ -3512,6 +3535,7 @@ function renderVerse() { try { renderVerse0(); } catch (err) { emergency(err); }
 function renderVerse0() {
   $('#nav').classList.add('hide');
   const S_ = VS;
+  if (S_.phase === 'end' && S_.comp) { APP.innerHTML = cpEndHTML(); window.scrollTo(0, 0); return; }
   if (S_.phase === 'end') {
     const avg = S_.scores.length ? Math.round(S_.scores.reduce((a, b) => a + b, 0) / S_.scores.length) : 0, bd = vBand(avg);
     let h = '<div class="card center"><div class="qlabel">' + esc(S_.title) + '</div><div style="font-size:54px;font-weight:800;color:' + vScoreColor(avg) + '">' + avg + '%</div><div class="muted">' + bd[0] + ' · average of ' + S_.scores.length + ' verse' + (S_.scores.length === 1 ? '' : 's') + '</div></div>';
@@ -3524,6 +3548,7 @@ function renderVerse0() {
   const v = VBY[S_.ids[S_.i]], fb = S_.phase === 'fb', r = S_.res, fns = vFootnotes(v), lnote = VLESSON_NOTE[v.book + '.' + v.lesson];
   const tot = S_.emb ? SES.items.length : S_.ids.length, cur = S_.emb ? SES.i : S_.i, last = cur + 1 >= tot;
   let h = '<div class="sesstop"><button class="iconbtn" data-act="vquit" aria-label="Quit">✕</button><div class="bar"><i style="width:' + pct(cur + (fb ? 1 : 0), tot) + '%"></i></div><span class="muted small">' + (cur + 1) + '/' + tot + '</span></div>';
+  if (S_.comp && !fb) { h += '<div class="card"><div class="badge-row"><span class="pill">🎤 Competition · ' + esc(VLEVELS[S.vlevel].name) + '</span></div>' + cpAskHTML(v) + '</div>'; APP.innerHTML = h; window.scrollTo(0, 0); const a = $('#vans'); if (a) { a.addEventListener('input', e => { VS.text = e.target.value; }); a.focus({ preventScroll: true }); } cpAfterRender(); return; }
   h += '<div class="card"><div class="badge-row"><span class="pill">Book ' + v.book + ' · Lesson ' + v.lesson + ' · Verse ' + v.n + '</span><span class="pill">' + vRef(v) + '</span>' + (S_.help ? '<span class="pill gold">with help</span>' : '') + '</div>';
   const ar = vArabic(v), big = ar.length > 140 ? 24 : ar.length > 90 ? 27 : ar.length > 50 ? 30 : 34;
   h += '<div class="ar vtext" style="font-size:' + big + 'px">' + esc(ar) + '</div>';
@@ -3542,6 +3567,7 @@ function renderVerse0() {
     h += '<button class="btn pri mt" data-act="vcheck">Check</button>';
   } else {
     const bd = vBand(r.total), lv = VLEVELS[r.level || 1], L2 = r.level === 2, L3 = r.level === 3, LX = L2 || L3;
+    if (S_.comp) h += cpFbTop();
     h += '<div class="fb ' + (r.total >= 70 ? 'ok' : r.total >= 50 ? 'warn' : 'bad') + '" style="color:var(--ink)"><div class="row"><div style="font-size:40px;font-weight:800;color:' + vScoreColor(r.total) + '">' + r.total + '%</div><div class="grow"><b class="st" style="color:' + vScoreColor(r.total) + '">' + bd[0] + '</b><div class="small muted">' + (r.exact ? esc(r.exactMsg || 'Exactly the book\'s wording.') : r.found + ' of ' + r.req + (L3 ? ' core words' : ' words') + ' found' + (r.gramErr ? ' · ' + r.gramErr + ' grammar ' + (r.gramErr === 1 ? 'slip' : 'slips') : '') + (S_.help ? ' · with word help' : '')) + '</div></div></div>';
     h += '<div class="vcrit mt">' + Object.keys(lv.w).map(k => '<div class="kv" style="display:block;padding:5px 0"><div class="row small"><span class="grow">' + VCRIT[k] + '</span><b>' + Math.round(lv.w[k] * r.c[k]) + ' / ' + lv.w[k] + '</b></div>' + bar(r.c[k], 1, r.c[k] >= .85 ? 'ok' : '') + '</div>').join('') + '</div>';
     if (r.cap) h += '<div class="tip" style="border-color:var(--' + (r.cap.max < 50 ? 'bad' : 'gold') + ')">⛔ Score capped at ' + r.cap.max + (r.cap.max === 84 ? ' (not Excellent)' : '') + ': ' + esc(r.cap.why.join('; ')) + '.<div style="margin-top:8px"><button class="btn sm" data-act="vright">I was right</button></div></div>';
@@ -3567,13 +3593,13 @@ function renderVerse0() {
     if (lines.length) h += '<div class="small mt">' + lines.join('<br>') + '</div>';
     if (v.words && v.words.length) {
       const rm = vRowMarks(v, r.U);
-      h += '<h3>Word by word (from the book)</h3><div class="vtable">' + rm.map(x => { const lk = vWordLink(x.w.ar); return '<div class="vrow ' + x.st + '"><span class="vmark">' + (x.st === 'ok' ? '✓' : x.st === 'part' ? '~' : '✗') + '</span><span class="ar">' + esc(x.w.ar.replace(/\[fn[^\]]*\]/g, '')) + (x.w.fn ? '<sup class="small">' + esc(x.w.fn) + '</sup>' : '') + '</span><span class="grow">' + esc(x.w.en) + '</span>' + (lk && !S_.emb ? '<button class="chip small" data-act="open" data-arg="' + lk.id + '" title="Open the word">📖</button>' : '') + '</div>'; }).join('') + '</div>';
+      h += '<h3>Word by word (from the book)</h3><div class="vtable">' + rm.map(x => { const lk = vWordLink(x.w.ar); return '<div class="vrow ' + x.st + '"><span class="vmark">' + (x.st === 'ok' ? '✓' : x.st === 'part' ? '~' : '✗') + '</span><span class="ar">' + esc(x.w.ar.replace(/\[fn[^\]]*\]/g, '')) + (x.w.fn ? '<sup class="small">' + esc(x.w.fn) + '</sup>' : '') + '</span><span class="grow">' + esc(x.w.en) + '</span>' + (lk && !S_.emb && !S_.comp ? '<button class="chip small" data-act="open" data-arg="' + lk.id + '" title="Open the word">📖</button>' : '') + '</div>'; }).join('') + '</div>';
       const bad = rm.filter(x => x.st !== 'ok'); if (bad.length) h += '<div class="small muted mt">✗ / ~ = words to revise: ' + bad.map(x => '<span class="am">' + esc(x.w.ar.replace(/\[fn[^\]]*\]/g, '')) + '</span>').join(' · ') + '</div>';
     } else h += '<div class="small muted mt">Books 2 and 3 print no word table, so the whole sentence is compared and the key words are checked.</div>';
     if (fns.length && !S_.fn) h += fns.map(f => '<div class="tip">📝 <b>Footnote ' + esc(f.n) + '</b> · ' + mix(f.text) + '</div>').join('');
     const vn = (v.check || []).filter(c => /^Book English says/.test(c)).map(c => c.replace(/\s*\(rule 1\)/, '').replace(/Kept as printed\.?$/, 'Shown as printed in the book.'));
     if (vn.length) h += '<div class="small muted mt">' + esc(vn.join(' ')) + '</div>';
-    h += '</div><div class="row mt"><button class="btn grow" data-act="vretry">Try again</button><button class="btn pri grow" data-act="vnext" id="vnextBtn">' + (last ? 'Finish' : 'Next ›') + '</button></div>';
+    h += '</div><div class="row mt">' + (S_.comp ? '' : '<button class="btn grow" data-act="vretry">Try again</button>') + '<button class="btn pri grow" data-act="vnext" id="vnextBtn">' + (last ? 'Finish' : 'Next ›') + '</button></div>';
   }
   h += '</div>';
   APP.innerHTML = h; window.scrollTo(0, 0);
@@ -3599,7 +3625,7 @@ function vCheck() {
   }
   renderVerse();
 }
-function vAdvance() { if (VS.emb) { VS = null; SES.i++; nextQ(); return; } VS.i++; VS.phase = 'ask'; VS.text = ''; VS.res = null; VS.help = false; VS.slips = false; VS.fn = false; if (VS.i >= VS.ids.length) VS.phase = 'end'; renderVerse(); }
+function vAdvance() { if (VS.comp) { cpStop(); VS.cp = cpNew(); } if (VS.emb) { VS = null; SES.i++; nextQ(); return; } VS.i++; VS.phase = 'ask'; VS.text = ''; VS.res = null; VS.help = false; VS.slips = false; VS.fn = false; if (VS.i >= VS.ids.length) VS.phase = 'end'; renderVerse(); }
 
 /* Day verse session: 10 verses not yet checked, in book order; when all are checked, 10 of the day's verses weighted to the weak ones */
 function dayVerseSession() {
@@ -3664,6 +3690,7 @@ function vMistCard() {
 }
 Object.assign(ACT, {
   vright: () => { /* the learner decides a capped answer was right: undo this try's record and record it again without the cap */
+    if (VS && VS.comp) { cpRight(); return; }
     const r = VS && VS.res, sn = VS && VS.snap; if (!r || !r.cap || !sn || r.raw == null) return;
     const v = VBY[VS.ids[VS.i]], help = VS.help; if (!v || sn.id !== v.id || sn.level !== S.vlevel) return;
     vStore()[v.id] = sn.rec;
@@ -3694,11 +3721,11 @@ Object.assign(ACT, {
   spots: a => { const items = spotItems(+a === 20 ? 20 : 10); if (!items.length) { toast('No weak spots yet.'); return; } startSession({ title: 'My weak spots', items }); },
   vfn: () => { VS.fn = !VS.fn; renderVerse(); },
   vcheck: () => { const a = $('#vans'); if (a) VS.text = a.value; vCheck(); },
-  vretry: () => { VS.phase = 'ask'; VS.res = null; renderVerse(); },
+  vretry: () => { if (VS && VS.comp) return; VS.phase = 'ask'; VS.res = null; renderVerse(); },
   vnext: () => vAdvance(),
-  vquit: () => VS.emb ? confirmBox('Stop this test? Your saved answers are kept.', 'Stop', () => { VS = null; SES = null; render(); }) : confirmBox('Stop this verse session? Your checked verses are saved.', 'Stop', () => { VS = null; render(); }),
+  vquit: () => VS.comp ? confirmBox('Stop this competition session? Your checked verses are saved.', 'Stop', () => { cpStop(); VS = null; render(); }) : VS.emb ? confirmBox('Stop this test? Your saved answers are kept.', 'Stop', () => { VS = null; SES = null; render(); }) : confirmBox('Stop this verse session? Your checked verses are saved.', 'Stop', () => { VS = null; render(); }),
   verses: () => dayVerseSession(), vday: () => dayVerseSession(),
-  vend: () => { VS = null; render(); },
+  vend: () => { cpStop(); VS = null; render(); },
   vback: () => { if (!VPARK) return; VS = VPARK; VPARK = null; V.detail = null; SES = null; DECK = null; renderVerse(); },
   vredo: () => {
     const o = vSelOwner(); if (!o || !o.sel || !o.sel.size) { toast('Tick at least one verse.'); return; }
@@ -3836,8 +3863,198 @@ document.addEventListener('change', e => {
   else if (k === 'lbrk') { c.brk = val !== '0'; save(); lUI(); }
 });
 
+/* ====================== COMPETITION MODE (Stage 17) ======================
+   The verse is spoken (Arabic, browser voice) twice with a 2 s pause; nothing is shown. The learner types the translation
+   while it speaks. The timer starts when the second reading ends (Respeak does not stop it; extra replays are counted).
+   Marking = the judge of the level chosen in the Verses tab. Scores are kept apart from the normal verse scores:
+   S.cp.p[level][verseId] = { n, best, bt (fastest time of an 85%+ try), w (weight), ex (tries at 85%+), h: last 20 tries }. */
+const CP_LIMS = [0, 30, 45, 60, 90];
+const cpStore = l => { l = l || S.vlevel; return S.cp.p[l] || (S.cp.p[l] = {}); };
+const cpRecOf = id => cpStore()[id] || null;
+function cpRec(id) { const st = cpStore(); return st[id] || (st[id] = { n: 0, best: null, bt: null, w: 0, ex: 0, h: [] }); }
+const cpKnowOk = id => { const x = cpRecOf(id); return !!x && x.ex >= 3; };
+const fmtT = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function cpWeight(v) { const x = cpRecOf(v.id); if (!x || !x.n) return 2.5; let k = 1 + 2 * x.w; if (x.best == null || x.best < 85) k += 1; if (x.best != null && x.best < 70) k += 1; return k; }
+function cpPick(vs, n) {
+  const pool = vs.slice(), out = [];
+  while (out.length < n && pool.length) { const ws = pool.map(cpWeight), tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot, k = 0; for (; k < pool.length; k++) { r -= ws[k]; if (r <= 0) break; } out.push(pool.splice(Math.min(k, pool.length - 1), 1)[0]); }
+  return out;
+}
+const cpWeakList = () => VERSES.filter(v => { const x = cpRecOf(v.id); return x && x.w > 0; }).sort((a, b) => cpRecOf(b.id).w - cpRecOf(a.id).w);
+function cpLessonStats(l) { const vs = vOfLesson(l); let tried = 0, ex = 0, ts = []; vs.forEach(v => { const x = cpRecOf(v.id); if (x && x.n) { tried++; if (x.best != null && x.best >= 85) ex++; if (x.bt != null) ts.push(x.bt); } }); return { n: vs.length, tried, ex, avgT: ts.length ? Math.round(ts.reduce((a, b) => a + b, 0) / ts.length) : null }; }
+/* record one try: k = 'ok' (checked), 'skip' (Skip = 0), 'up' (time limit reached) */
+function cpRecord(v, total, sec, rp, text, k) {
+  const x = cpRec(v.id); x.n++;
+  if (k !== 'skip') x.best = x.best == null ? total : Math.max(x.best, total);
+  if (total >= 85) { x.ex++; x.bt = x.bt == null ? sec : Math.min(x.bt, sec); }
+  if (total >= 85) x.w = Math.max(0, x.w - 1); else if (total < 70) x.w += 2; else x.w += 1;
+  x.h.push({ d: Date.now(), s: total, t: Math.round(sec), rp, x: String(text || '').slice(0, 500), k }); if (x.h.length > 20) x.h = x.h.slice(-20);
+  save();
+}
+
+/* ---------- speech + timer for the current verse ---------- */
+const CPA = { tok: 0, wd: null, gapT: null, iv: null, on: false };
+function cpSpeak(text, done) {
+  const tok = CPA.tok; let fired = false;
+  const fin = () => { if (fired || tok !== CPA.tok) return; fired = true; clearTimeout(CPA.wd); done(); };
+  try {
+    const u = new SpeechSynthesisUtterance(text), vo = lVoice(S.listen.vAr);
+    if (vo) { u.voice = vo; u.lang = vo.lang; } else u.lang = 'ar-SA';
+    u.rate = S.listen.rateAr; u.onend = fin; u.onerror = e => { if (e && (e.error === 'interrupted' || e.error === 'canceled')) return; fin(); };
+    speechSynthesis.speak(u);
+  } catch (e) { setTimeout(fin, 300); }
+  clearTimeout(CPA.wd); CPA.wd = setTimeout(() => { if (tok === CPA.tok && !fired) { try { speechSynthesis.cancel(); } catch (x) { } fin(); } }, Math.max(6000, text.length * 300 / Math.max(.4, S.listen.rateAr)));
+}
+function cpHush() { CPA.tok++; clearTimeout(CPA.wd); clearTimeout(CPA.gapT); try { if (lHas()) speechSynthesis.cancel(); } catch (e) { } }
+function cpStop() { if (!CPA.on) return; CPA.on = false; cpHush(); clearInterval(CPA.iv); CPA.iv = null; lWake(false); }
+const cpElapsed = () => { const c = VS && VS.cp; return c && c.t0 ? (Date.now() - c.t0) / 1000 : 0; };
+function cpStartTimer() {
+  const c = VS && VS.cp; if (!c || c.t0) return; c.t0 = Date.now(); CPA.on = true;
+  clearInterval(CPA.iv); CPA.iv = setInterval(cpTick, 250); cpUI();
+}
+function cpTick() {
+  if (!VS || !VS.comp || VS.phase !== 'ask') { clearInterval(CPA.iv); CPA.iv = null; return; }
+  const c = VS.cp; if (c.lim && cpElapsed() >= c.lim) { clearInterval(CPA.iv); CPA.iv = null; cpFinish('up'); return; }
+  cpUI();
+}
+/* first hearing: speak, 2 s, speak again, then the timer starts */
+function cpPlayIntro() {
+  const c = VS.cp, v = VBY[VS.ids[VS.i]];
+  if (!lHas()) { c.st = 'nov'; cpStartTimer(); return; }
+  CPA.on = true; cpHush(); lWake(true); const tok = CPA.tok, ar = vArabic(v);
+  c.st = 'p1'; cpUI();
+  cpSpeak(ar, () => { if (tok !== CPA.tok) return; c.st = 'gap'; cpUI(); CPA.gapT = setTimeout(() => { if (tok !== CPA.tok) return; c.st = 'p2'; cpUI(); cpSpeak(ar, () => { if (tok !== CPA.tok) return; c.st = 'go'; cpStartTimer(); cpUI(); }); }, 2000); });
+}
+function cpRespeak() {
+  if (!VS || !VS.comp || VS.phase !== 'ask') return; const c = VS.cp, v = VBY[VS.ids[VS.i]];
+  if (!lHas()) { toast('This browser cannot read aloud.'); return; }
+  c.rp++; CPA.on = true; cpHush(); const tok = CPA.tok; c.st = 'rp'; cpUI();
+  cpSpeak(vArabic(v), () => { if (tok !== CPA.tok) return; c.st = 'go'; cpStartTimer(); cpUI(); });
+}
+function cpStatHTML() {
+  const c = VS.cp, el = cpElapsed();
+  const say = { p1: '🔊 Listen… (1 of 2)', gap: '… (2 seconds)', p2: '🔊 Listen again… (2 of 2)', rp: '🔁 Listening again…', nov: 'This browser cannot read aloud', go: '' }[c.st] || '';
+  const clock = c.t0 ? '⏱ ' + fmtT(el) + (c.lim ? ' <span class="muted small">· ' + fmtT(Math.max(0, c.lim - el)) + ' left</span>' : '') : '<span class="muted">⏱ starts after the 2nd reading</span>';
+  return '<div class="cpclock' + (c.lim && c.t0 && c.lim - el <= 10 ? ' cplow' : '') + '">' + clock + '</div>' + (say ? '<div class="cpsay">' + say + '</div>' : '') + (c.rp ? '<div class="muted small">Extra replays: ' + c.rp + '</div>' : '');
+}
+function cpUI() { const a = $('#cpStat'); if (a && VS && VS.comp && VS.phase === 'ask') a.innerHTML = cpStatHTML(); }
+function cpAskHTML(v) {
+  const c = VS.cp, lv = VLEVELS[S.vlevel] && VLEVELS[S.vlevel].ready ? VLEVELS[S.vlevel] : VLEVELS[1];
+  let h = '<div class="cpstage" id="cpStat">' + cpStatHTML() + '</div>';
+  h += '<div class="row mt" style="align-items:center"><button class="btn" style="flex:none" data-act="cprespeak">🔁 Respeak</button><select data-chg="cpspeed" aria-label="Arabic speed" style="flex:1;min-width:0">' + LSPEEDS.map(x => '<option value="' + x[0] + '"' + (Math.abs(S.listen.rateAr - x[0]) < .01 ? ' selected' : '') + '>Speed ' + x[1] + '</option>').join('') + '</select></div>';
+  h += '<div class="qlabel mt">' + esc(lv.ask) + '</div><textarea id="vans" rows="4" placeholder="Write while you listen…" autocapitalize="sentences" spellcheck="false">' + esc(VS.text) + '</textarea>';
+  h += '<div class="row mt"><button class="btn grow" data-act="cpskip">Skip (0%)</button>' + (cpKnowOk(v.id) ? '<button class="btn grow" data-act="cpknow">I know ✓</button>' : '') + '</div>';
+  h += '<button class="btn pri mt" data-act="cpcheck">Check</button>';
+  if (cpKnowOk(v.id)) h += '<div class="small muted mt center">"I know" shows because you scored 85%+ on this verse 3 or more times here. It skips it this time, with no score.</div>';
+  return h;
+}
+/* check / skip / time up */
+function cpFinish(k) {
+  if (!VS || !VS.comp || VS.phase !== 'ask') return;
+  const a = $('#vans'); if (a) VS.text = a.value;
+  const t = (VS.text || '').trim();
+  if (k === 'ok' && !t) { toast('Write your translation first, or press Skip.'); return; }
+  const c = VS.cp, v = VBY[VS.ids[VS.i]], sec = c.t0 ? cpElapsed() : 0; cpStop();
+  if (k === 'up' && !t) k = 'skip0';
+  const lv = VLEVELS[S.vlevel] && VLEVELS[S.vlevel].ready ? VLEVELS[S.vlevel] : VLEVELS[1];
+  let r;
+  if (k === 'skip' || k === 'skip0') { r = lv.judge(v, '—'); r.total = 0; r.cap = null; r.exact = false; }
+  else r = lv.judge(v, t);
+  const kind = k === 'skip0' ? 'up' : k, skipped = k === 'skip' || k === 'skip0';
+  c.snap = { id: v.id, level: S.vlevel, rec: JSON.parse(JSON.stringify(cpRec(v.id))), lastM: S.mlog[S.mlog.length - 1], text: t, sec, kind };
+  cpRecord(v, r.total, sec, c.rp, skipped ? '' : t, kind);
+  if (!skipped) { const lm = S.mlog[S.mlog.length - 1]; vLogMistake(v, r, false, t); const nm = S.mlog[S.mlog.length - 1]; if (nm !== lm) { nm.src = 'comp'; c.snap.addM = nm; save(); } }
+  c.sec = sec; c.kind = kind; c.skipped = skipped;
+  VS.res = r; VS.phase = 'fb';
+  VS.scores.push(r.total); VS.done.push({ id: v.id, s: r.total, t: Math.round(sec), rp: c.rp, k: kind, sk: skipped });
+  renderVerse();
+}
+function cpRight() { /* capped answer marked right: redo this try's record without the cap */
+  const r = VS && VS.res, c = VS && VS.cp, sn = c && c.snap; if (!r || !r.cap || !sn || r.raw == null) return;
+  const v = VBY[VS.ids[VS.i]]; if (!v || sn.id !== v.id || sn.level !== S.vlevel) return;
+  cpStore()[v.id] = sn.rec;
+  if (sn.addM) { const i = S.mlog.indexOf(sn.addM); if (i >= 0) S.mlog.splice(i, 1); }
+  VS.scores.pop(); VS.done.pop();
+  r.capLifted = r.cap; r.total = r.raw; r.cap = null;
+  cpRecord(v, r.total, sn.sec, c.rp, sn.text, sn.kind);
+  vLogMistake(v, r, false, sn.text); { const nm = S.mlog[S.mlog.length - 1]; if (nm && nm.src !== 'comp' && nm.x === sn.text.slice(0, 500)) nm.src = 'comp'; }
+  VS.scores.push(r.total); VS.done.push({ id: v.id, s: r.total, t: Math.round(sn.sec), rp: c.rp, k: sn.kind, sk: false });
+  c.snap = null; save(); renderVerse(); toast('Marked as right');
+}
+function cpStart(ids, title, opts) {
+  if (!ids.length) { toast('No verses here yet.'); return; }
+  cpStop(); SES = null; DECK = null;
+  vStart(ids, title, Object.assign({ comp: true, cp: cpNew() }, opts || {}));
+}
+const cpNew = () => ({ st: 'p1', t0: 0, rp: 0, lim: S.cp.lim, started: false });
+/* called after every draw of a competition verse screen */
+function cpAfterRender() {
+  if (!VS || !VS.comp || VS.phase !== 'ask') return;
+  const c = VS.cp; if (!c.started) { c.started = true; cpPlayIntro(); } else if (c.t0 && !CPA.iv) { CPA.on = true; CPA.iv = setInterval(cpTick, 250); }
+}
+function cpFbTop() {
+  const c = VS.cp, k = c.kind;
+  return '<div class="cptime">' + (k === 'skip' ? '⏭ Skipped – scored 0%' : k === 'up' ? '⏰ Time limit reached' + (c.skipped ? ' – nothing written, scored 0%' : ' – your answer was checked') : '⏱ Time: <b>' + fmtT(c.sec) + '</b>') + (c.rp ? ' · ' + c.rp + ' extra replay' + (c.rp === 1 ? '' : 's') : '') + (!c.skipped && k !== 'skip' && cpRecOf(VS.ids[VS.i]) && cpRecOf(VS.ids[VS.i]).bt != null ? ' · best ' + fmtT(cpRecOf(VS.ids[VS.i]).bt) : '') + '</div>';
+}
+function cpEndHTML() {
+  const d = VS.done, sc = d.filter(x => x.k !== 'know'), tm = sc.filter(x => !x.sk), know = d.filter(x => x.k === 'know').length;
+  const avg = sc.length ? Math.round(sc.reduce((a, b) => a + b.s, 0) / sc.length) : 0, avT = tm.length ? tm.reduce((a, b) => a + b.t, 0) / tm.length : 0, bd = vBand(avg);
+  let h = '<div class="card center"><div class="qlabel">🎤 ' + esc(VS.title) + ' · ' + esc(VLEVELS[S.vlevel].name) + '</div><div style="font-size:54px;font-weight:800;color:' + vScoreColor(avg) + '">' + avg + '%</div><div class="muted">' + bd[0] + ' · average of ' + sc.length + ' verse' + (sc.length === 1 ? '' : 's') + '</div>' +
+    '<div class="row mt" style="justify-content:center;gap:10px"><div class="stat"><b>' + (tm.length ? fmtT(avT) : '–') + '</b><span>average time</span></div><div class="stat"><b>' + sc.reduce((a, b) => a + (b.rp || 0), 0) + '</b><span>extra replays</span></div>' + (know ? '<div class="stat"><b>' + know + '</b><span>I know</span></div>' : '') + '</div></div>';
+  h += '<div class="card list"><h2 style="margin-top:0">Verse by verse</h2>' + d.map(x => { const v = VBY[x.id]; return '<div class="item"><span class="en" style="flex:none;min-width:70px;color:var(--ink)"><b>B' + v.book + ' L' + v.lesson + ' · ' + v.n + '</b><br><span class="muted small">' + vRef(v) + '</span></span><span class="grow small muted">' + (x.k === 'know' ? 'I know ✓' : x.k === 'skip' ? 'skipped' : x.k === 'up' ? 'time limit' : '') + '</span>' + (x.k === 'know' ? '' : '<span class="small" style="flex:none;margin-right:6px">' + (x.sk ? '–' : '⏱ ' + fmtT(x.t)) + (x.rp ? ' · 🔁' + x.rp : '') + '</span><span class="pill ' + (x.s >= 85 ? 'ok' : x.s >= 50 ? 'gold' : 'bad') + '">' + x.s + '%</span>') + '</div>'; }).join('') + '</div>';
+  h += '<div class="opts">' + (VS.nextLesson ? '<button class="btn pri" data-act="cplesson" data-arg="' + VS.nextLesson + '">Next · Lesson ' + VS.nextLesson + '</button>' : '') + (VS.mix ? '<button class="btn pri" data-act="cpmix">New mixed session</button>' : '') + '<button class="btn ghost" data-act="vend">Done</button></div>';
+  return h;
+}
+
+/* ---------- Competition home (Verses tab → 🎤) ---------- */
+function cpHist(id) {
+  const x = cpRecOf(id); if (!x || !x.h.length) return '<div class="small muted" style="padding:6px 0 10px">No tries yet at this level.</div>';
+  return '<div class="cphist">' + x.h.slice().reverse().map(e => { const dt = new Date(e.d); return '<div class="cphrow"><div class="row small"><span class="pill ' + (e.s >= 85 ? 'ok' : e.s >= 50 ? 'gold' : 'bad') + '">' + e.s + '%</span><span class="grow muted">' + dt.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][dt.getMonth()] + ' · ' + (e.k === 'skip' ? 'skipped' : '⏱ ' + fmtT(e.t)) + (e.rp ? ' · 🔁 ' + e.rp : '') + (e.k === 'up' ? ' · time limit' : '') + '</span></div>' + (e.x ? '<div class="small" style="margin-top:3px">' + esc(e.x) + '</div>' : '') + '</div>'; }).join('') + '</div>';
+}
+function viewComp() {
+  const lv = VLEVELS[S.vlevel] || VLEVELS[1], c = S.cp;
+  if (V.cplesson == null) V.cplesson = vLessonsOfBook(V.cpbook || 1)[0];
+  const book = V.cpbook || 1, les = V.cplesson, ls = cpLessonStats(les), weak = cpWeakList().length;
+  let h = '<div class="card"><div class="row"><button class="btn sm ghost" data-act="cpback">‹ Back</button><h2 style="margin:0 0 0 8px">🎤 Competition mode</h2></div>' +
+    '<p class="muted small">Like the competition: the verse is <b>spoken</b> twice and nothing is shown. Write your translation while it speaks. The timer starts after the 2nd reading. No hints.</p>' +
+    '<div class="seg">' + [1, 2, 3].map(k => '<button data-act="vlevel" data-arg="' + k + '" class="' + (S.vlevel === k ? 'on' : '') + '">' + VLEVELS[k].name + '</button>').join('') + '</div><div class="small muted mt">Marked as ' + esc(lv.long) + '. Scores here are kept apart from your normal verse scores.</div>' +
+    (lHas() ? '' : '<div class="tip mt">This browser cannot read aloud, so the verse cannot be spoken here. Use Chrome or Safari on your phone.</div>') + '</div>';
+  h += '<div class="card"><h2 style="margin-top:0">Mixed</h2><div class="small muted">From these books</div><div class="row" style="gap:6px;margin-top:6px">' + [1, 2, 3].map(b => '<button class="btn sm' + (c.books.indexOf(b) >= 0 ? ' pri' : '') + '" style="flex:1" data-act="cpbooks" data-arg="' + b + '">' + (c.books.indexOf(b) >= 0 ? '✓ ' : '') + 'Book ' + b + '</button>').join('') + '</div>' +
+    '<div class="small muted mt">Verses per session</div><div class="seg" style="margin-top:6px">' + [5, 10].map(n => '<button data-act="cpsize" data-arg="' + n + '" class="' + (c.size === n ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
+    '<div class="row mt"><button class="btn pri grow" data-act="cpmix">Start mixed ›</button><button class="btn" style="flex:none" data-act="cpweak"' + (weak ? '' : ' disabled') + '>Weak' + (weak ? ' (' + weak + ')' : '') + '</button></div><div class="small muted mt">Weak and new verses come up more often.</div></div>';
+  h += '<div class="card"><h2 style="margin-top:0">Book by book</h2><div class="seg">' + [1, 2, 3].map(b => '<button data-act="cpbook" data-arg="' + b + '" class="' + (book === b ? 'on' : '') + '">Book ' + b + '</button>').join('') + '</div>' +
+    '<div class="mt"><select data-chg="cplesson">' + vLessonsOfBook(book).map(l => { const s = cpLessonStats(l); return '<option value="' + l + '"' + (les === l ? ' selected' : '') + '>Lesson ' + l + ' · ' + esc(VLESSON_TITLE[l] || '') + ' · ' + s.ex + '/' + s.n + ' ✓</option>'; }).join('') + '</select></div>' +
+    '<div class="row mt"><div class="grow small muted">' + ls.n + ' verses · ' + ls.tried + ' tried · ' + ls.ex + ' Excellent' + (ls.avgT != null ? ' · best times avg ' + fmtT(ls.avgT) : '') + '</div><button class="btn sm pri" style="flex:none" data-act="cplesson" data-arg="' + les + '">Start lesson ›</button></div>';
+  h += '<div class="list mt">' + vOfLesson(les).map(v => { const x = cpRecOf(v.id), open = V.cpopen === v.id; return '<div class="item" data-act="cpopen" data-arg="' + v.id + '"><span class="en" style="flex:none;min-width:58px;color:var(--ink)"><b>' + v.n + '</b> <span class="muted small">' + vRef(v) + '</span></span><span class="grow small muted">' + (x && x.n ? x.n + ' tr' + (x.n === 1 ? 'y' : 'ies') + (x.bt != null ? ' · best ⏱ ' + fmtT(x.bt) : '') : 'not tried') + '</span>' + (x && x.best != null ? '<span class="pill ' + (x.best >= 85 ? 'ok' : x.best >= 50 ? 'gold' : 'bad') + '">' + x.best + '%</span>' : '') + '<span class="muted" style="flex:none;margin-left:6px">' + (open ? '▾' : '▸') + '</span></div>' + (open ? cpHist(v.id) : ''); }).join('') + '</div><div class="small muted mt">Tap a verse to see every try: your answer, score, time and replays.</div></div>';
+  h += '<div class="card"><h2 style="margin-top:0">Settings</h2><div class="small muted">Time limit per verse</div><select data-chg="cplim">' + CP_LIMS.map(n => '<option value="' + n + '"' + (c.lim === n ? ' selected' : '') + '>' + (n ? n + ' seconds' : 'Off – just record my time') + '</option>').join('') + '</select>' +
+    '<div class="small muted mt">Arabic speed</div><select data-chg="cpspeed">' + LSPEEDS.map(x => '<option value="' + x[0] + '"' + (Math.abs(S.listen.rateAr - x[0]) < .01 ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select>' +
+    '<p class="muted small mt">The Arabic voice is chosen in 🎧 Listen mode. When the time limit is on and the time runs out, what you have written is checked.</p></div>';
+  return h;
+}
+Object.assign(ACT, {
+  cpopenhome: () => { lStop(); V.comp = true; V.listen = false; render(); window.scrollTo(0, 0); },
+  cpback: () => { V.comp = false; render(); },
+  cpbooks: a => { const b = +a, l = S.cp.books, i = l.indexOf(b); if (i >= 0) { if (l.length === 1) { toast('Keep at least one book.'); return; } l.splice(i, 1); } else { l.push(b); l.sort(); } save(); render(); },
+  cpsize: a => { S.cp.size = +a === 5 ? 5 : 10; save(); render(); },
+  cpbook: a => { V.cpbook = +a; V.cplesson = vLessonsOfBook(+a)[0]; V.cpopen = null; render(); },
+  cpopen: a => { V.cpopen = V.cpopen === a ? null : a; render(); },
+  cpmix: () => { const pool = VERSES.filter(v => S.cp.books.indexOf(v.book) >= 0); cpStart(cpPick(pool, S.cp.size).map(v => v.id), 'Mixed · Book ' + S.cp.books.join(', '), { mix: true }); },
+  cpweak: () => cpStart(cpWeakList().slice(0, 10).map(v => v.id), 'Weak verses'),
+  cplesson: a => { const l = +a; V.cpbook = l <= 10 ? 1 : l <= 20 ? 2 : 3; V.cplesson = l; cpStart(vOfLesson(l).map(v => v.id), 'Lesson ' + l, { nextLesson: l < 32 ? l + 1 : null }); },
+  cprespeak: () => { const a = $('#vans'); if (a) VS.text = a.value; cpRespeak(); },
+  cpcheck: () => cpFinish('ok'),
+  cpskip: () => cpFinish('skip'),
+  cpknow: () => { if (!VS || !VS.comp || VS.phase !== 'ask') return; const id = VS.ids[VS.i]; if (!cpKnowOk(id)) return; cpStop(); VS.done.push({ id, s: 0, t: 0, rp: 0, k: 'know', sk: true }); vAdvance(); }
+});
+document.addEventListener('change', e => {
+  const k = e.target && e.target.dataset && e.target.dataset.chg; if (!k || k.slice(0, 2) !== 'cp') return; const val = e.target.value;
+  if (k === 'cplesson') { V.cplesson = +val; V.cpopen = null; render(); }
+  else if (k === 'cplim') { S.cp.lim = CP_LIMS.indexOf(+val) >= 0 ? +val : 0; save(); }
+  else if (k === 'cpspeed') { S.listen.rateAr = fixNum(+val, 0.5, 1.5, 1); save(); }
+});
+
 /*TESTHOOK*/
-if (location.hash === '#mf-selftest') window.__T = { WW, wwItem, wwKeys, hookBox, rhook, wwPairsOf, wwPairKeys, getWWUpk: () => WWU.pk, wwRuleOpts, wwTestKeys, wwJudgeWord, cleanWw, getWWU: () => WWU, MC_ITEMS, mcChip, mcRulesHTML, coSets, coMap, coModel, coUnitOf, coTrapIds, CO_TEACH, WSV, wsStats, FD_FAM, fdFamilies, fdPool, fdOptions, fdRead, fdCat, wsFirstIds, getWSU: () => WSU, spotItems, spotVerses, spotWords, L, lListOf, lEn, lGo, lStop, lNS, cleanListen, W, BY, VERSES, VBY, D, VLEVELS, qtypes, makeQ, judgeTyped, judgeL1, judgeL2, judgeL3, cleanState, defaults, vStore, dayVerseIds, dayVerseStat, mixedItems, stepStatus, isPhD, vPhd, rec, record, vRecord, vrec, fullMatch, accepted, render, emergency, ACT, getS: () => S, setS: x => { S = x; DM = dayMap(S.days); }, getSES: () => SES, getVS: () => VS, getDM: () => DM, getV: () => V, vTodo };
+if (location.hash === '#mf-selftest') window.__T = { WW, wwItem, wwKeys, hookBox, rhook, wwPairsOf, wwPairKeys, getWWUpk: () => WWU.pk, wwRuleOpts, wwTestKeys, wwJudgeWord, cleanWw, getWWU: () => WWU, MC_ITEMS, mcChip, mcRulesHTML, coSets, coMap, coModel, coUnitOf, coTrapIds, CO_TEACH, WSV, wsStats, FD_FAM, fdFamilies, fdPool, fdOptions, fdRead, fdCat, wsFirstIds, getWSU: () => WSU, spotItems, spotVerses, spotWords, L, lListOf, lEn, lGo, lStop, lNS, cleanListen, W, BY, VERSES, VBY, D, VLEVELS, qtypes, makeQ, judgeTyped, judgeL1, judgeL2, judgeL3, cleanState, defaults, vStore, dayVerseIds, dayVerseStat, mixedItems, stepStatus, isPhD, vPhd, rec, record, vRecord, vrec, fullMatch, accepted, render, emergency, ACT, cpStore, cpRecOf, cpKnowOk, cpPick, cpWeakList, cleanCp, getCPA: () => CPA, getS: () => S, setS: x => { S = x; DM = dayMap(S.days); }, getSES: () => SES, getVS: () => VS, getDM: () => DM, getV: () => V, vTodo };
 /*ENDTESTHOOK*/
 /* ====================== START ====================== */
 (function init() {

@@ -1266,3 +1266,13 @@ Adeel sent `mafaheem_word_sheet_round1_2026-12-18.csv` (792 words: 725 done, 67 
 - Tests: `hooks16.mjs` 56, `weak.mjs` 123 (196 hooks, 631 items); all other tests pass on source and built file.
 - **For Adeel to check:** the new hooks are written by Claude, not from the books.
 - Still next: 16b–d word hooks for the remaining words (Book 1 222, Book 2 155, Book 3 219 without a hook = 596).
+
+## Stage 17 result (18 Dec 2026) – 🎤 Competition mode
+Agreed with Adeel in chat before building. Verses tab → "🎤 Competition mode" card → Open.
+- **Each verse:** nothing on screen (no Arabic, no reference, no footnote, no word help, no slips). The Arabic (`vArabic`, browser voice and Arabic speed from Listen mode) is spoken, 2 s pause, spoken again; the learner types meanwhile. Timer starts after the 2nd reading; 🔁 Respeak any time (timer keeps running, extra replays counted); speed select on screen. Check → the same judge and feedback screen of the level chosen (Level 1/2/3), with the time on top; no "Try again". **Skip** = 0%. **I know ✓** only on verses scored 85%+ 3 or more times in Competition mode at this level: skips this time, no score. **Time limit** (Settings on the home screen): Off (default) / 30 / 45 / 60 / 90 s, countdown; at 0 what is written is checked (nothing written = 0%).
+- **Sessions:** Mixed from ticked books (1, 2, 3, any), 5 or 10 verses (never more than 10), weak and new verses favoured; Weak (up to 10); Book by book = all verses of one lesson in book order, end card offers the next lesson.
+- **End card:** average score, average time (checked tries), extra replays, each verse's score / time / replays / skipped / time limit / I know.
+- **Storage (separate from S.vp):** `S.cp = { books, size, lim, p: {1:{},2:{},3:{}} }`, per verse `{ n, best, bt (fastest 85%+ time, s), w, ex (tries at 85%+), h: last 20 tries {d, s, t, rp, x (typed), k ok/skip/up} }`; `cleanCp` checks it on load and restore; backup / reset include it. Checked tries also go to the mistakes sheet (`S.mlog`, `src: 'comp'`). "I was right" works here too (`cpRight`).
+- **Home list:** per lesson, each verse shows tries, best time and best score; tap to see every try (answer, score, time, replays, date).
+- **Code:** `COMPETITION MODE` block before the test hook (`cpStart`, `cpPlayIntro`, `cpRespeak`, `cpFinish`, `cpAskHTML`, `cpEndHTML`, `viewComp`); comp sessions are `VS` with `comp: true` (renderVerse0 branches). Tests: `tests/comp.mjs` 52 checks; all other suites pass on source and built file.
+- **For Adeel to check on the phone:** the real Arabic voice reads the verse clearly; the 2 s gap; typing while it speaks; the clock and countdown; I know after 3 Excellent tries.
