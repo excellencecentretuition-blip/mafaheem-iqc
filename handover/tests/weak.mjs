@@ -37,8 +37,8 @@ for (const scheme of ['light', 'dark']) {
     const selfOk = ['book', 'hooks'].flatMap(T.wwKeys).filter(k => { const it = T.wwItem(k); return T.judgeTyped(T.wwJudgeWord(it), it.mean) !== 'ok'; });
     return { n: keys.length, bad, hookBad, opt: [...new Set(opt)], bookW, selfOk, R: T.WW.R.length, P: T.WW.P.length, B: T.WW.B.length, H: T.WW.H.length };
   });
-  check(tag('data: 5 rules, 19 pairs, 15 book words, 140 hooks'), d.R === 5 && d.P === 19 && d.B === 15 && d.H === 140, d);
-  check(tag('every item key resolves (28 + 38 + 260 + 94 + 15 + 140)'), d.n === 575 && !d.bad.length, d);
+  check(tag('data: 5 rules, 19 pairs, 15 book words, 196 hooks'), d.R === 5 && d.P === 19 && d.B === 15 && d.H === 196, d);
+  check(tag('every item key resolves (28 + 38 + 260 + 94 + 15 + 196)'), d.n === 631 && !d.bad.length, d);
   check(tag('hooks match the word list exactly (Arabic and meaning)'), !d.hookBad.length, d.hookBad);
   check(tag('form-rule choices: 3 different, book meaning included'), !d.opt.length, d.opt);
   check(tag('book words found in the word list'), d.bookW >= 14, d.bookW);
@@ -59,7 +59,7 @@ for (const scheme of ['light', 'dark']) {
   check(tag('Show all answers'), !(await p.$('.wwc.hid')) && (await app(p)).includes('Hide all answers'));
   await p.click('[data-act="wwall"]');
   if (scheme === 'light') await p.screenshot({ path: '/home/claude/work/ww_rules.png' });
-  for (const [tab, n] of [['pairs', 38], ['book', 15], ['hooks', 140]]) {
+  for (const [tab, n] of [['pairs', 38], ['book', 15], ['hooks', 196]]) {
     await p.click('[data-act="wwtab"][data-arg="' + tab + '"]');
     check(tag(tab + ' tab: ' + n + ' cards'), (await p.$$('.wwc[data-act="wwflip"]:not(.wwhk)')).length === n, (await p.$$('.wwc[data-act="wwflip"]:not(.wwhk)')).length);
     check(tag('no sideways scroll – ' + tab), await noSide(p));
@@ -69,9 +69,9 @@ for (const scheme of ['light', 'dark']) {
   await p.click('[data-act="wwtick"][data-arg="H:01.04"]');
   let s = await ww(p);
   check(tag('tick saved'), s.k['H:01.04'] === 1);
-  check(tag('tick shown on card and count'), !!(await p.$('.wwhook.done[data-arg="H:01.04"]')) && (await p.textContent('#wwprog')).startsWith('1 of 140'));
+  check(tag('tick shown on card and count'), !!(await p.$('.wwhook.done[data-arg="H:01.04"]')) && (await p.textContent('#wwprog')).startsWith('1 of 196'));
   await p.click('[data-act="wwtodo"]');
-  check(tag('Not ticked only hides the ticked card'), (await p.$$('.wwhook')).length === 139);
+  check(tag('Not ticked only hides the ticked card'), (await p.$$('.wwhook')).length === 195);
   await p.click('[data-act="wwtodo"]');
   await p.click('[data-act="wwbk"][data-arg="2"]');
   const nb2 = await T(p, (a, T) => T.WW.H.filter(h => h.b === 2).length);
@@ -170,7 +170,7 @@ for (const scheme of ['light', 'dark']) {
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="wwreport"]')]);
   check(tag('report file name'), /^mafaheem_weak_words_\d{4}-\d{2}-\d{2}\.csv$/.test(dl.suggestedFilename()), dl.suggestedFilename());
   const csv = fs.readFileSync(await dl.path(), 'utf8').replace(/^﻿/, '').split('\r\n');
-  check(tag('report: header + 575 rows'), csv.length === 576 && csv[0].startsWith('part,item_id,word_id'), csv.length);
+  check(tag('report: header + 631 rows'), csv.length === 632 && csv[0].startsWith('part,item_id,word_id'), csv.length);
   check(tag('report: tests and answers per item'), csv.some(r => r.includes('"H:04.06"') && r.includes('guidanse ✗')) && csv.some(r => r.includes('"Book word"') && r.includes('"right"')));
   // mistakes sheet
   await p.click('#btnMore').catch(() => {});

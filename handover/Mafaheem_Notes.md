@@ -1258,3 +1258,11 @@ Adeel: hooks worked almost 100%; wants hooks for all pairs (look-alikes by lette
 - **Tests:** new `tests/hooks16.mjs` 50 checks; `weak.mjs` updated (575 items, mixed 26) 123; coach 70, choice 72 (its "accuracy kept after reload" check was flaky before: the random mixed question can be a فَ one; now allows 12 or 13), guide3 50, sheet2 87, core, flow2, listen, tick, spots all pass on source and built file.
 - **For Adeel to check:** every hook (Urdu links, letter clues) is written by Claude, not from the books.
 - **Next (16b–d):** word hooks for the other 652 words, one book per batch: Book 1 237, Book 2 161, Book 3 254. Same format as `WW.H` ({id, b, ar, m, r, t, l, p}); `ar` and `m` copied from the word list; a root link where a real one exists, else a sound trick; add to `WW.H` (the Hooks tab gets a "weak only / all" switch then, so the 140 stay easy to find).
+
+## Stage 16a+ (18 Dec 2026) – hooks for the Word sheet round 1 report
+Adeel sent `mafaheem_word_sheet_round1_2026-12-18.csv` (792 words: 725 done, 67 "tried, not yet"; no typed answers in it). He asked for a hook card for every wrong word that had none.
+- 11 of the 67 already had hooks (11.08, 17.05, 18.03, 18.22, 19.25, 20.16, 22.17, 26.25, 29.18, 29.20, 31.12). The other **56 got new hook cards** (`weak-words/hooks_r1.py` → `WW.H`, each with `n: 2`; `ar` and `m` copied from the word list). `WW.H` now 196.
+- Hooks tab: a "New (18 Dec)" filter button and a "new" pill on those cards. The new hooks also show in every quiz and word card through `hookBox`.
+- Tests: `hooks16.mjs` 56, `weak.mjs` 123 (196 hooks, 631 items); all other tests pass on source and built file.
+- **For Adeel to check:** the new hooks are written by Claude, not from the books.
+- Still next: 16b–d word hooks for the remaining words (Book 1 222, Book 2 155, Book 3 219 without a hook = 596).

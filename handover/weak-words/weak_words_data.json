@@ -11,6 +11,39 @@
    "p": "لَيْل is night, so نَهَار is its partner: daytime. Not يَوْم (a day as a date)."
   },
   {
+   "id": "02.18",
+   "b": 1,
+   "ar": "عَزِيز",
+   "m": "All Mighty",
+   "r": "ع ز ز",
+   "t": "r",
+   "l": "Urdu “izzat”",
+   "p": "He holds all izzat and might; no one can overpower Him = All Mighty. It often comes with حَكِيم (All Wise): mighty first, then wise.",
+   "n": 2
+  },
+  {
+   "id": "03.01",
+   "b": 1,
+   "ar": "آخِرَة",
+   "m": "Hereafter – End",
+   "r": "أ خ ر",
+   "t": "r",
+   "l": "Urdu “aakhirat”",
+   "p": "Long آ and a ة at the end: aakhirat, the life at the end = Hereafter – End. Without ة, آخِر = Last.",
+   "n": 2
+  },
+  {
+   "id": "03.06",
+   "b": 1,
+   "ar": "مَالِك",
+   "m": "Master",
+   "r": "م ل ك",
+   "t": "r",
+   "l": "Urdu “maalik”",
+   "p": "A long ā after م: the owner standing tall = Master (مَالِكِ يَوْمِ الدِّين). Short مَلِك = Sovereign; مُلْك = Kingdom.",
+   "n": 2
+  },
+  {
    "id": "04.06",
    "b": 1,
    "ar": "هُدَی",
@@ -41,6 +74,50 @@
    "p": "رُسُل is the plural of رَسُول: Messengers (not Prophets)."
   },
   {
+   "id": "05.17",
+   "b": 1,
+   "ar": "اِتَّقُوا",
+   "m": "You all be (God) wary/Pious – You all be wary of – You all be (God) wary",
+   "r": "و ق ي",
+   "t": "r",
+   "l": "Urdu “taqwa / muttaqi”",
+   "p": "اِ… with ـُوا and nothing in front = an order to you all: Be God wary! اِتَّقَوْا (ـَوْا) = They became God wary.",
+   "n": 2
+  },
+  {
+   "id": "05.24",
+   "b": 1,
+   "ar": "جاءُوا بِ",
+   "m": "They brought",
+   "r": "ج ي أ",
+   "t": "r",
+   "l": "جَاءَ = came, + بِ = with",
+   "p": "They came WITH something = They brought. The بِ turns “came” into “brought”.",
+   "n": 2
+  },
+  {
+   "id": "06.23",
+   "b": 1,
+   "ar": "مِلَّة",
+   "m": "Faith/Religion",
+   "r": "م ل ل",
+   "t": "r",
+   "l": "Urdu “millat” (millat-e-Ibrahim)",
+   "p": "مِلَّةَ إِبْرَاهِيم = the faith of Ibrahim (AS) = Faith/Religion. Kasra and shadda: not مُلْك (Kingdom).",
+   "n": 2
+  },
+  {
+   "id": "06.27",
+   "b": 1,
+   "ar": "اِتَّبَعُوا",
+   "m": "They all followed",
+   "r": "ت ب ع",
+   "t": "r",
+   "l": "Urdu “itteba / tabe’”",
+   "p": "A fatha on ب and ـُوا: past = They all followed. The order اِتَّبِعُوا has a kasra on ب = You all follow.",
+   "n": 2
+  },
+  {
    "id": "07.01",
    "b": 1,
    "ar": "آخَرِينَ",
@@ -51,6 +128,17 @@
    "p": "Kha with fatha: the OTHER people. Kha with kasra (آخِرَة): the last / Hereafter."
   },
   {
+   "id": "07.04",
+   "b": 1,
+   "ar": "سُلْطَانٍ",
+   "m": "Authority – Proof",
+   "r": "س ل ط",
+   "t": "r",
+   "l": "Urdu “sultan / saltanat”",
+   "p": "A sultan has authority; a proof gives a claim its authority = Authority – Proof.",
+   "n": 2
+  },
+  {
    "id": "07.18",
    "b": 1,
    "ar": "هُمَا",
@@ -59,6 +147,17 @@
    "t": "r",
    "l": "هُم (they all)",
    "p": "Ending ـا means two, like يَدَا (two hands): هُمَا = those two, both of them."
+  },
+  {
+   "id": "07.21",
+   "b": 1,
+   "ar": "اُذْكُرُوا",
+   "m": "You all remember",
+   "r": "ذ ك ر",
+   "t": "r",
+   "l": "Urdu “zikr”",
+   "p": "اُ… ـُوا with nothing in front = an order to all: You all remember. Not اُشْكُرُوا (ش, shukr = thank).",
+   "n": 2
   },
   {
    "id": "08.06",
@@ -89,6 +188,72 @@
    "t": "r",
    "l": "أَنَّ (that) + مَا",
    "p": "Fatha on the alif: أَنَّ = that, so أَنَّمَا = That (which)."
+  },
+  {
+   "id": "08.17",
+   "b": 1,
+   "ar": "يأتی",
+   "m": "(He) will come – (It) will come",
+   "r": "أ ت ي",
+   "t": "r",
+   "l": "from أَتَى = he came",
+   "p": "أَتَى = came (past). With يَـ in front it is still coming = (He) will come – (It) will come.",
+   "n": 2
+  },
+  {
+   "id": "08.20",
+   "b": 1,
+   "ar": "يُوحی",
+   "m": "It has been revealed",
+   "r": "و ح ي",
+   "t": "r",
+   "l": "Urdu “wahi”",
+   "p": "يُـ (yu) and ā at the end: the passive “oo”: it is sent to him = It has been revealed. أَوْحَيْنَا = We revealed.",
+   "n": 2
+  },
+  {
+   "id": "09.09",
+   "b": 1,
+   "ar": "مُخْلِصاً",
+   "m": "Sincere – Pure",
+   "r": "خ ل ص",
+   "t": "r",
+   "l": "Urdu “mukhlis / ikhlas”",
+   "p": "مُخْلِص, kasra: one who keeps his deen pure = Sincere – Pure. With a fatha (مُخْلَص, Lesson 7) = Purified.",
+   "n": 2
+  },
+  {
+   "id": "09.11",
+   "b": 1,
+   "ar": "كَذٰلِكَ",
+   "m": "In this way – Like that",
+   "r": "",
+   "t": "s",
+   "l": "كَ = like + ذٰلِكَ = that",
+   "p": "Like that = In this way – Like that. Not كَمَا (كَ + مَا = As it is/was).",
+   "n": 2
+  },
+  {
+   "id": "09.18",
+   "b": 1,
+   "ar": "أُنْزِلَ",
+   "m": "(It) was sent down – (It) was revealed",
+   "r": "ن ز ل",
+   "t": "r",
+   "l": "Urdu “nuzool”",
+   "p": "أُ … ـِلَ: oo … i = passive past: it was sent down = (It) was sent down – (It) was revealed. أَنْزَلَ (a … a) = He sent down.",
+   "n": 2
+  },
+  {
+   "id": "09.21",
+   "b": 1,
+   "ar": "تَعْقِلُونَ",
+   "m": "You all apply reason",
+   "r": "ع ق ل",
+   "t": "r",
+   "l": "Urdu “aql”",
+   "p": "تَـ … ـونَ = “tum log”, you all, now = You all apply reason. يَعْقِلُون (يَـ) = They apply reason.",
+   "n": 2
   },
   {
    "id": "09.24",
@@ -129,6 +294,17 @@
    "t": "r",
    "l": "الَّذِي (he who)",
    "p": "الَّتِي is the female of الَّذِي: that which, the one who (female)."
+  },
+  {
+   "id": "11.09",
+   "b": 2,
+   "ar": "تِبيان",
+   "m": "Clarification",
+   "r": "ب ي ن",
+   "t": "r",
+   "l": "Urdu “bayan”",
+   "p": "تِـ in front makes bayan a full act of making clear = Clarification. بَيَان alone = Clear statement.",
+   "n": 2
   },
   {
    "id": "11.13",
@@ -189,6 +365,17 @@
    "t": "r",
    "l": "Urdu “iqamat”, “qayam”",
    "p": "They set it standing: they all upheld, established."
+  },
+  {
+   "id": "12.19",
+   "b": 2,
+   "ar": "يُعَلِّمُ",
+   "m": "(He) Teaches",
+   "r": "ع ل م",
+   "t": "r",
+   "l": "Urdu “taleem / muallim”",
+   "p": "A shadda on ل: he puts ilm into others = (He) Teaches. يَعْلَمُ, no shadda = (He) knows.",
+   "n": 2
   },
   {
    "id": "13.06",
@@ -271,6 +458,17 @@
    "p": "They did amal = they all did."
   },
   {
+   "id": "14.22",
+   "b": 2,
+   "ar": "يُضِلُّ – يُضْلِلْ",
+   "m": "(He) leads astray",
+   "r": "ض ل ل",
+   "t": "r",
+   "l": "Urdu “zalalat / gumrahi”",
+   "p": "يُـ (yu): he makes others go astray = (He) leads astray. ضَلَّ = he himself went astray. Not يَضُرُّ (رّ = hurts).",
+   "n": 2
+  },
+  {
    "id": "15.06",
    "b": 2,
    "ar": "مَوْلَى",
@@ -329,6 +527,39 @@
    "t": "r",
    "l": "Urdu “wali”, “tawalla”",
    "p": "يَـ in front: He takes up guardianship, takes care of. Past تَوَلَّى (no يَ) = turned away."
+  },
+  {
+   "id": "16.02",
+   "b": 2,
+   "ar": "اِنْ",
+   "m": "If – Not – No",
+   "r": "",
+   "t": "s",
+   "l": "sounds like “in case”",
+   "p": "اِنْ, kasra and sukun: “in case” = If. Before a sentence ending in إِلَّا it means Not / No. إِنَّ with a shadda = Certainly.",
+   "n": 2
+  },
+  {
+   "id": "16.04",
+   "b": 2,
+   "ar": "اُولِي – اُولُو",
+   "m": "Those vested with – Those who possess",
+   "r": "",
+   "t": "s",
+   "l": "“ulul-albab”, “ulil-amr”",
+   "p": "Always followed by what they have: اُولُو الْأَلْبَاب = those who possess intellects; اُولِي الْأَمْر = those vested with authority.",
+   "n": 2
+  },
+  {
+   "id": "16.08",
+   "b": 2,
+   "ar": "اَعْمَال",
+   "m": "Deeds – Works",
+   "r": "ع م ل",
+   "t": "r",
+   "l": "Urdu “aamaal” (naama-e-aamaal)",
+   "p": "Plural of عَمَل (Act): many acts = Deeds – Works.",
+   "n": 2
   },
   {
    "id": "16.10",
@@ -611,6 +842,28 @@
    "p": "They all kill."
   },
   {
+   "id": "21.01",
+   "b": 3,
+   "ar": "آخِر",
+   "m": "Last – Resurrection",
+   "r": "أ خ ر",
+   "t": "r",
+   "l": "Urdu “aakhir”",
+   "p": "آخِر = the last; اَلْيَوْمُ الْآخِر = the last day = Last – Resurrection. With ة (آخِرَة) = Hereafter.",
+   "n": 2
+  },
+  {
+   "id": "21.15",
+   "b": 3,
+   "ar": "اَحْسَنَ",
+   "m": "(He) made (something) excellent – (He) made (something) good",
+   "r": "ح س ن",
+   "t": "r",
+   "l": "Urdu “husn / ehsaan”",
+   "p": "أَ in front and a past verb: he made something husn = (He) made (something) excellent/good. اَحسَن (Lesson 11, a noun) = Best.",
+   "n": 2
+  },
+  {
    "id": "21.16",
    "b": 3,
    "ar": "اَصَابَ",
@@ -619,6 +872,17 @@
    "t": "r",
    "l": "Urdu “museebat”",
    "p": "A museebat reaches you = (He/it) reached."
+  },
+  {
+   "id": "21.18",
+   "b": 3,
+   "ar": "نُدْخِلُ",
+   "m": "We admit – We will admit",
+   "r": "د خ ل",
+   "t": "r",
+   "l": "Urdu “daakhil / daakhla”",
+   "p": "نُـ = we, and أَدْخَلَ = to make someone enter = We admit – We will admit. يُدْخِلُ = (He) will admit.",
+   "n": 2
   },
   {
    "id": "21.20",
@@ -661,6 +925,17 @@
    "p": "Book: Blessings, Goodness."
   },
   {
+   "id": "22.08",
+   "b": 3,
+   "ar": "خِيَرَة",
+   "m": "Option – Choice – Right",
+   "r": "خ ي ر",
+   "t": "r",
+   "l": "Urdu “ikhtiyar”",
+   "p": "Same root as khair: picking the better one = Option – Choice – Right. The ة tells it from خَيْر (Goodness).",
+   "n": 2
+  },
+  {
    "id": "22.15",
    "b": 3,
    "ar": "قَضَى",
@@ -679,6 +954,28 @@
    "t": "r",
    "l": "the verse: if He forsakes you, who will help you?",
    "p": "Opposite of يَنْصُرُ: (He) forsakes."
+  },
+  {
+   "id": "22.18",
+   "b": 3,
+   "ar": "يُقَاتِلُونَ",
+   "m": "They fight/combat – They will fight/combat",
+   "r": "ق ت ل",
+   "t": "r",
+   "l": "Urdu “qitaal”",
+   "p": "The ا after ق: done with someone, both sides = They fight/combat. يَقْتُلُونَ, no ا = They kill.",
+   "n": 2
+  },
+  {
+   "id": "22.19",
+   "b": 3,
+   "ar": "يَكُونُ",
+   "m": "Be",
+   "r": "ك و ن",
+   "t": "r",
+   "l": "from كَانَ = was",
+   "p": "كَانَ = was; with يَـ in front it turns to now and later. The book’s word for it: Be.",
+   "n": 2
   },
   {
    "id": "22.20",
@@ -701,6 +998,17 @@
    "p": "إِيَّا + هُ (him) = Only Him."
   },
   {
+   "id": "23.04",
+   "b": 3,
+   "ar": "كَمَا",
+   "m": "As it is/was",
+   "r": "",
+   "t": "s",
+   "l": "كَ = like + مَا = what",
+   "p": "Like what (it is) = As it is/was. Not كَذٰلِكَ (In this way – Like that).",
+   "n": 2
+  },
+  {
    "id": "23.05",
    "b": 3,
    "ar": "لِمَ (لِ + مَا)",
@@ -709,6 +1017,17 @@
    "t": "r",
    "l": "لِ (for) + مَا (what)",
    "p": "For what? = Why?"
+  },
+  {
+   "id": "23.11",
+   "b": 3,
+   "ar": "تَفْعَلُونَ",
+   "m": "You all do – You all will do",
+   "r": "ف ع ل",
+   "t": "r",
+   "l": "Urdu “fe’l / af’aal”",
+   "p": "تَـ … ـونَ = you all, + fe’l (doing) = You all do – You all will do. يَفْعَلُ = (He) does.",
+   "n": 2
   },
   {
    "id": "23.14",
@@ -731,6 +1050,17 @@
    "p": "Command: You all eat."
   },
   {
+   "id": "23.17",
+   "b": 3,
+   "ar": "يَضُرُّ",
+   "m": "(He) hurts – (He) will hurt",
+   "r": "ض ر ر",
+   "t": "r",
+   "l": "Urdu “zarar / nuqsaan”",
+   "p": "رّ at the end: zarar, harm = (He) hurts – (He) will hurt. Not يُضِلُّ (لّ = leads astray).",
+   "n": 2
+  },
+  {
    "id": "24.01",
    "b": 3,
    "ar": "اِحْسَان",
@@ -749,6 +1079,17 @@
    "t": "r",
    "l": "Urdu “maroof” (well-known), amr bil maroof",
    "p": "Good deed, Good, Recognized."
+  },
+  {
+   "id": "24.08",
+   "b": 3,
+   "ar": "سَدِيد",
+   "m": "Upright – Firm – Strong",
+   "r": "س د د",
+   "t": "r",
+   "l": "a sadd = a dam",
+   "p": "A dam stands straight and firm: قَوْلًا سَدِيدًا = upright, firm speech = Upright – Firm – Strong. س, no dots; شَدِيد (ش) = Severe.",
+   "n": 2
   },
   {
    "id": "24.10",
@@ -771,6 +1112,28 @@
    "p": "Bad or evil deed, Evil."
   },
   {
+   "id": "24.12",
+   "b": 3,
+   "ar": "قُولُوا",
+   "m": "You all speak – You all say (Imperative)",
+   "r": "ق و ل",
+   "t": "r",
+   "l": "Urdu “qaul”",
+   "p": "قُ (a u-shout) and ـُوا with nothing in front = an order: You all speak – You all say. قَالُوا (a) = They said.",
+   "n": 2
+  },
+  {
+   "id": "24.13",
+   "b": 3,
+   "ar": "كُونُوا",
+   "m": "You all be (Imperative)",
+   "r": "ك و ن",
+   "t": "r",
+   "l": "from كَانَ = was",
+   "p": "كُ (a u-shout) and ـُوا = an order: You all be. كَانُوا (a) = they were.",
+   "n": 2
+  },
+  {
    "id": "24.16",
    "b": 3,
    "ar": "يَأْمُرُونَ",
@@ -779,6 +1142,17 @@
    "t": "r",
    "l": "Urdu “amr”, “ameer” (commander)",
    "p": "They command, enjoin."
+  },
+  {
+   "id": "24.17",
+   "b": 3,
+   "ar": "يَقُومُ",
+   "m": "(He/it) rises/stands up – (He/it) will rise/stand up",
+   "r": "ق و م",
+   "t": "r",
+   "l": "Urdu “qiyam / qayamat”",
+   "p": "Standing in salat is qiyam: يَقُومُ = (He/it) rises / stands up. Not يَقُولُ (ل = says).",
+   "n": 2
   },
   {
    "id": "24.18",
@@ -851,6 +1225,17 @@
    "p": "We made it ready = We prepared."
   },
   {
+   "id": "25.22",
+   "b": 3,
+   "ar": "تَشْهَدُونَ",
+   "m": "You all testify – You all will testify",
+   "r": "ش ه د",
+   "t": "r",
+   "l": "Urdu “shahadat / gawahi”",
+   "p": "تَـ … ـونَ = you all, + shahadat = You all testify – You all will testify. يَشْهَدُ = (He) bears witness.",
+   "n": 2
+  },
+  {
    "id": "25.25",
    "b": 3,
    "ar": "صَدُّوا",
@@ -869,6 +1254,17 @@
    "t": "r",
    "l": "Urdu “maut”",
    "p": "They died."
+  },
+  {
+   "id": "25.30",
+   "b": 3,
+   "ar": "نُمْلِی",
+   "m": "We give respite – We will give respite",
+   "r": "م ل و",
+   "t": "s",
+   "l": "sounds a little like Urdu “mohlat” (not the same root)",
+   "p": "نُـ = we: we give them more time = We give respite – We will give respite.",
+   "n": 2
   },
   {
    "id": "25.31",
@@ -941,6 +1337,17 @@
    "p": "Polytheist women."
   },
   {
+   "id": "26.24",
+   "b": 3,
+   "ar": "اِتَّخَذَ",
+   "m": "(He) has taken – (He) took",
+   "r": "أ خ ذ",
+   "t": "r",
+   "l": "inside it is أَخَذَ = he took",
+   "p": "اِتَّخَذَ = he took (for himself). A fatha at the end and no ـُوا = He, past = (He) has taken – (He) took.",
+   "n": 2
+  },
+  {
    "id": "26.25",
    "b": 3,
    "ar": "مَنْ كَانَ يَرْجُوا",
@@ -949,6 +1356,28 @@
    "t": "r",
    "l": "Urdu “rajaa” (hope)",
    "p": "Whoever expects, hopes."
+  },
+  {
+   "id": "26.27",
+   "b": 3,
+   "ar": "لَمْ يَتَّخِذْ",
+   "m": "(He) did not take – (He) has not taken",
+   "r": "أ خ ذ",
+   "t": "r",
+   "l": "لَمْ + يَتَّخِذْ",
+   "p": "لَمْ (m for “mazi”, past) turns it back: (He) did not take – (He) has not taken. The sukun at the end is the mark of لَمْ.",
+   "n": 2
+  },
+  {
+   "id": "26.28",
+   "b": 3,
+   "ar": "فَلْيَعْمَلْ",
+   "m": "Then (he) should work/act – Then let (him) work/act",
+   "r": "ع م ل",
+   "t": "r",
+   "l": "Urdu “amal”",
+   "p": "فَ = then, لْ = L for “let him”, يَعْمَلْ = he works = Then (he) should work/act – Then let (him) work/act.",
+   "n": 2
   },
   {
    "id": "26.31",
@@ -991,6 +1420,17 @@
    "p": "End, Outcome."
   },
   {
+   "id": "27.17",
+   "b": 3,
+   "ar": "مُفْسِدُونَ – مُفْسِدِينَ",
+   "m": "Corrupters – Agents of corruption",
+   "r": "ف س د",
+   "t": "r",
+   "l": "Urdu “fasaad”",
+   "p": "مُ … ـِ … ـُونَ = the ones who cause fasaad = Corrupters – Agents of corruption. Not فَاسِقُونَ (ق, fasiq = Transgressors).",
+   "n": 2
+  },
+  {
    "id": "27.19",
    "b": 3,
    "ar": "يَشْعُرُونَ",
@@ -1009,6 +1449,28 @@
    "t": "r",
    "l": "“fiqh”, “faqeeh” (deep understanding)",
    "p": "They understand."
+  },
+  {
+   "id": "27.25",
+   "b": 3,
+   "ar": "كُنْتَ",
+   "m": "You were",
+   "r": "ك و ن",
+   "t": "r",
+   "l": "from كَانَ = was",
+   "p": "The ـْتَ “tu” tag on kaana = You were. كُنْتُمْ = You all were; كُنَّا = We were.",
+   "n": 2
+  },
+  {
+   "id": "27.29",
+   "b": 3,
+   "ar": "يَكْذِبُونَ",
+   "m": "They all deny – They all will deny",
+   "r": "ك ذ ب",
+   "t": "r",
+   "l": "Urdu “kizb” (a lie)",
+   "p": "يَـ … ـونَ = they, + kizb: they call it a lie = They all deny – They all will deny. Not يَكْسِبُونَ (س = earn).",
+   "n": 2
   },
   {
    "id": "27.34",
@@ -1031,6 +1493,17 @@
    "p": "(She/it) came."
   },
   {
+   "id": "27.36",
+   "b": 3,
+   "ar": "جِئْنَا بِ",
+   "m": "We brought",
+   "r": "ج ي أ",
+   "t": "r",
+   "l": "جَاءَ = came, + بِ = with",
+   "p": "ـْنَا = we: we came with something = We brought.",
+   "n": 2
+  },
+  {
    "id": "28.07",
    "b": 3,
    "ar": "قِيَام",
@@ -1051,6 +1524,17 @@
    "p": "Absolved, Free (of responsibility)."
   },
   {
+   "id": "28.17",
+   "b": 3,
+   "ar": "يَكْفُرُ",
+   "m": "(He) defies/denies – (He) becomes unbeliever",
+   "r": "ك ف ر",
+   "t": "r",
+   "l": "Urdu “kufr / kafir”",
+   "p": "يَـ + kufr = (He) defies/denies – (He) becomes unbeliever. Not يَغْفِرُ (غ, maghfirat = forgives).",
+   "n": 2
+  },
+  {
    "id": "28.18",
    "b": 3,
    "ar": "اَنْسَىٰ",
@@ -1059,6 +1543,17 @@
    "t": "r",
    "l": "Urdu “nisyaan” (forgetfulness)",
    "p": "أَ…ى: He made them forget."
+  },
+  {
+   "id": "28.19",
+   "b": 3,
+   "ar": "تَعْمَلُونَ",
+   "m": "You all do – You all perform",
+   "r": "ع م ل",
+   "t": "r",
+   "l": "Urdu “amal”",
+   "p": "تَـ … ـونَ = you all, + amal = You all do – You all perform. Not تَعْلَمُونَ (ل before م = know).",
+   "n": 2
   },
   {
    "id": "28.21",
@@ -1151,6 +1646,17 @@
    "p": "أُوتُوا الْكِتَابَ = They were given."
   },
   {
+   "id": "29.19",
+   "b": 3,
+   "ar": "تَفَرَّقَ بِ",
+   "m": "(He) separates – (He) separated",
+   "r": "ف ر ق",
+   "t": "r",
+   "l": "Urdu “farq / tafreeq”",
+   "p": "farq = a split: it takes you apart = (He) separates – (He) separated.",
+   "n": 2
+  },
+  {
    "id": "29.20",
    "b": 3,
    "ar": "خُذُوا",
@@ -1159,6 +1665,17 @@
    "t": "r",
    "l": "Urdu “akhaz”",
    "p": "Command: You all take."
+  },
+  {
+   "id": "29.22",
+   "b": 3,
+   "ar": "لَا تَقْرَبُوا",
+   "m": "You all don't approach (Imperative)",
+   "r": "ق ر ب",
+   "t": "r",
+   "l": "Urdu “qareeb”",
+   "p": "لَا تَـ … ـوا = the stop sign, Don’t! + qareeb (near) = You all don’t approach (don’t even go near).",
+   "n": 2
   },
   {
    "id": "29.25",
@@ -1201,6 +1718,17 @@
    "p": "They call."
   },
   {
+   "id": "29.31",
+   "b": 3,
+   "ar": "يَعْمَلُونَ",
+   "m": "They do – They perform",
+   "r": "ع م ل",
+   "t": "r",
+   "l": "Urdu “amal”",
+   "p": "يَـ … ـونَ = they, + amal = They do – They perform. يَعْلَمُونَ (ل first) = they know.",
+   "n": 2
+  },
+  {
    "id": "30.07",
    "b": 3,
    "ar": "زَاد",
@@ -1209,6 +1737,17 @@
    "t": "r",
    "l": "Urdu “zaad-e-raah” (provision for the road)",
    "p": "Provision. Not “increase” (that is زَادَ, root ز ي د)."
+  },
+  {
+   "id": "30.18",
+   "b": 3,
+   "ar": "اَقْرَب",
+   "m": "Nearer – Nearest – Closer – Closest",
+   "r": "ق ر ب",
+   "t": "r",
+   "l": "Urdu “qareeb”",
+   "p": "أَ in front, the “most” shape like akbar: more qareeb = Nearer – Nearest – Closer – Closest.",
+   "n": 2
   },
   {
    "id": "30.22",
@@ -1261,6 +1800,28 @@
    "p": "He tested."
   },
   {
+   "id": "30.30",
+   "b": 3,
+   "ar": "تَزَوَّدُوا",
+   "m": "You all take provisions (Imperative)",
+   "r": "ز و د",
+   "t": "r",
+   "l": "Urdu “zaad-e-raah”",
+   "p": "zaad = provision. It starts with تَ, but it is an order: no front-letter verb, ـُوا and no ن at the end = You all take provisions.",
+   "n": 2
+  },
+  {
+   "id": "30.31",
+   "b": 3,
+   "ar": "تَوَلَّىٰ",
+   "m": "(He) turned away",
+   "r": "و ل ي",
+   "t": "r",
+   "l": "Urdu “wali”",
+   "p": "Nothing in front and ىٰ at the end = past, he = (He) turned away. يَتَوَلَّى (with يَـ) = (He) takes care of.",
+   "n": 2
+  },
+  {
    "id": "30.33",
    "b": 3,
    "ar": "كَذَّبَ",
@@ -1291,6 +1852,28 @@
    "p": "Good, Goodness, Beauty."
   },
   {
+   "id": "31.06",
+   "b": 3,
+   "ar": "عَهْد",
+   "m": "Treaty – Covenant",
+   "r": "ع ه د",
+   "t": "r",
+   "l": "Urdu “ahd / ahd-naama”",
+   "p": "An ahd-naama is a treaty = Treaty – Covenant. Not عَبْد (ب = Servant).",
+   "n": 2
+  },
+  {
+   "id": "31.07",
+   "b": 3,
+   "ar": "فِتْنَة",
+   "m": "Test – Trial",
+   "r": "ف ت ن",
+   "t": "r",
+   "l": "Urdu “fitna”",
+   "p": "In Urdu fitna is trouble; the book means the trial it puts you through = Test – Trial.",
+   "n": 2
+  },
+  {
    "id": "31.12",
    "b": 3,
    "ar": "حَيْثُ",
@@ -1311,6 +1894,17 @@
    "p": "ذُو = Possessor, Bearer."
   },
   {
+   "id": "31.14",
+   "b": 3,
+   "ar": "سَيِّئَات",
+   "m": "Misdeeds – Sins (Plural of سَيِّئَة)",
+   "r": "س و أ",
+   "t": "r",
+   "l": "Urdu “su’” (bad), as in سُوء",
+   "p": "سَيِّئَة = a bad deed; ـات = many = Misdeeds – Sins.",
+   "n": 2
+  },
+  {
    "id": "31.18",
    "b": 3,
    "ar": "آتَىٰ",
@@ -1319,6 +1913,28 @@
    "t": "r",
    "l": "long آ = gave",
    "p": "(He) gave."
+  },
+  {
+   "id": "31.21",
+   "b": 3,
+   "ar": "اِعْلَمُوا",
+   "m": "You all know (Imperative)",
+   "r": "ع ل م",
+   "t": "r",
+   "l": "Urdu “ilm”",
+   "p": "اِ … ـُوا with nothing in front = an order: You all know. Not عَمِلُوا (م first, amal = They all did).",
+   "n": 2
+  },
+  {
+   "id": "31.22",
+   "b": 3,
+   "ar": "اِنْ تَتَّقُوا",
+   "m": "If you acquire piety",
+   "r": "و ق ي",
+   "t": "r",
+   "l": "“in case” + taqwa",
+   "p": "اِنْ = If, and تَتَّقُوا = you acquire taqwa (its ن drops after اِنْ) = If you acquire piety.",
+   "n": 2
   },
   {
    "id": "31.24",

@@ -67,6 +67,15 @@ for (const scheme of ['light', 'dark']) {
   await p.click('[data-act="wwtab"][data-arg="rules"]');
   check(tag('rules tab: 5 rule hooks'), (await p.$$('.rhook')).length === 5);
   if (scheme === 'light') await p.screenshot({ path: '/home/claude/work/h16_rules.png', fullPage: false });
+  // 18 Dec report: 56 new hook cards with their own filter
+  await p.click('[data-act="wwtab"][data-arg="hooks"]');
+  await p.click('[data-act="wwnew"]');
+  const nn = await p.$$eval('#wwhooks .wwhook', e => e.length), nb = await p.$$eval('#wwhooks .wwhook .pill', e => e.filter(x => x.textContent === 'new').length);
+  check(tag('Hooks tab: New (18 Dec) shows 56 cards, each marked new'), nn === 56 && nb === 56, [nn, nb]);
+  check(tag('new hook for yuzillu is there'), (await p.textContent('#wwhooks')).includes('zalalat'));
+  if (scheme === 'light') await p.screenshot({ path: '/home/claude/work/h16_new.png' });
+  await p.click('[data-act="wwnew"]');
+  check(tag('filter off: all 196'), (await p.$$('#wwhooks .wwhook')).length === 196);
   // word card: closed hook box
   await p.click('[data-act="wwclose"]');
   const shown = await p.evaluate(() => { const T = window.__T; return T.ACT && T.ACT.open ? (T.ACT.open('14.22'), true) : false; });
