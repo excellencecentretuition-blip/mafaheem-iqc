@@ -45,10 +45,10 @@ for (const scheme of ['light', 'dark']) {
   check(tag('typing the book meaning is judged right'), !d.selfOk.length, d.selfOk);
   // Learn card and list view
   await p.click('[data-tab="learn"]');
-  check(tag('Learn has the My weak words card'), (await app(p)).includes('My weak words'));
+  check(tag('Learn has the Hooks and pairs card'), (await app(p)).includes('Hooks and pairs'));
   await p.click('[data-act="wwopen"]');
   let t = await app(p);
-  check(tag('list: 4 tabs + mixed test + report'), (await p.$$('[data-act="wwtab"]')).length === 4 && t.includes('Test all, mixed') && await p.$('[data-act="wwreport"]'));
+  check(tag('list: 3 tabs (no Book word since Stage 18) + mixed test + report'), (await p.$$('[data-act="wwtab"]')).length === 3 && t.includes('Test all, mixed') && await p.$('[data-act="wwreport"]'));
   check(tag('rules tab: 5 rules, 28 cards hidden, "all" note'), (await p.$$('.wwc.hid[data-arg^="R:"]')).length === 28 && t.includes('“all” in the word lists'));
   check(tag('no sideways scroll – rules'), await noSide(p));
   await p.click('.wwc[data-arg="R:0.0"]');
@@ -59,7 +59,7 @@ for (const scheme of ['light', 'dark']) {
   check(tag('Show all answers'), !(await p.$('.wwc.hid')) && (await app(p)).includes('Hide all answers'));
   await p.click('[data-act="wwall"]');
   if (scheme === 'light') await p.screenshot({ path: '/home/claude/work/ww_rules.png' });
-  for (const [tab, n] of [['pairs', 38], ['book', 15], ['hooks', 196]]) {
+  for (const [tab, n] of [['pairs', 38], ['hooks', 196]]) {
     await p.click('[data-act="wwtab"][data-arg="' + tab + '"]');
     check(tag(tab + ' tab: ' + n + ' cards'), (await p.$$('.wwc[data-act="wwflip"]:not(.wwhk)')).length === n, (await p.$$('.wwc[data-act="wwflip"]:not(.wwhk)')).length);
     check(tag('no sideways scroll – ' + tab), await noSide(p));
@@ -118,17 +118,7 @@ for (const scheme of ['light', 'dark']) {
   s = await ww(p);
   check(tag('pairs: 38 asked'), s.c.pairs[1] === 38, s.c.pairs);
   await p.click('[data-act="wwhome"]');
-  // book word test: typed, strict, feeds word progress
-  await p.click('[data-act="wwtab"][data-arg="book"]');
-  const before = await T(p, (a, T) => JSON.parse(JSON.stringify(T.getS().prog['28.05'] || null)));
-  await p.click('[data-act="wwgo"][data-arg="book"]');
-  check(tag('book test: typed box'), !!(await p.$('#wwin')));
-  await answerAll(p, 'right');
-  s = await ww(p);
-  const after = await T(p, (a, T) => JSON.parse(JSON.stringify(T.getS().prog['28.05'] || null)));
-  check(tag('book: 15 asked, all right with the book meaning'), s.c.book[0] === 15 && s.c.book[1] === 15, s.c.book);
-  check(tag('book: typed answers counted in word progress'), after && after.n === ((before && before.n) || 0) + 1 && after.td.length >= 1, after);
-  await p.click('[data-act="wwhome"]');
+  // (the Book word test was removed with its tab in Stage 18)
   // hooks test: wrong → comes back later, loses its tick; near = not right
   await p.click('[data-act="wwtab"][data-arg="hooks"]');
   await T(p, (a, T) => { T.getS().ww.k['H:04.06'] = 1; });
@@ -161,17 +151,17 @@ for (const scheme of ['light', 'dark']) {
   await p.click('[data-act="wwgo"][data-arg="mix"]');
   const mk = await p.evaluate(() => window.__T.getV().ww.keys.slice());
   const parts = k => k[0];
-  check(tag('mixed: 26 items from all parts'), mk.length === 26 && ['R', 'P', 'L', 'M', 'B', 'H'].every(x => mk.some(k => k[0] === x)), mk);
+  check(tag('mixed: 22 items from all shown parts, none from Book word'), mk.length === 22 && ['R', 'P', 'L', 'M', 'H'].every(x => mk.some(k => k[0] === x)) && !mk.some(k => k[0] === 'B'), mk);
   await answerAll(p, 'right');
-  check(tag('mixed end screen'), /26 \/ 26/.test(await app(p)));
+  check(tag('mixed end screen'), /22 \/ 22/.test(await app(p)));
   check(tag('no page errors'), !p.errors.length, p.errors);
   // report
   await p.click('[data-act="wwhome"]');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="wwreport"]')]);
   check(tag('report file name'), /^mafaheem_weak_words_\d{4}-\d{2}-\d{2}\.csv$/.test(dl.suggestedFilename()), dl.suggestedFilename());
   const csv = fs.readFileSync(await dl.path(), 'utf8').replace(/^﻿/, '').split('\r\n');
-  check(tag('report: header + 631 rows'), csv.length === 632 && csv[0].startsWith('part,item_id,word_id'), csv.length);
-  check(tag('report: tests and answers per item'), csv.some(r => r.includes('"H:04.06"') && r.includes('guidanse ✗')) && csv.some(r => r.includes('"Book word"') && r.includes('"right"')));
+  check(tag('report: header + 616 rows (book part not shown)'), csv.length === 617 && csv[0].startsWith('part,item_id,word_id'), csv.length);
+  check(tag('report: tests and answers per item'), csv.some(r => r.includes('"H:04.06"') && r.includes('guidanse ✗')) && !csv.some(r => r.includes('"Book word"')));
   // mistakes sheet
   await p.click('#btnMore').catch(() => {});
   await p.evaluate(() => { const T = window.__T; });

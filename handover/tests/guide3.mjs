@@ -15,15 +15,8 @@ for (const scheme of ['light', 'dark']) {
   check(tag('command You all has past They as a choice'), cmdq.right === 'Command · You all' && cmdq.opts.includes('Past · They'), cmdq);
   // Learn cards
   await p.click('#nav button[data-tab="learn"]');
-  check(tag('Learn: guide + detective cards'), await p.$('[data-act="study"]') && await p.$('[data-act="fdopen"]'));
+  check(tag('Learn: detective card, no study guide (removed in Stage 18)'), !(await p.$('[data-act="study"]')) && await p.$('[data-act="fdopen"]'));
   check(tag('no recheck card before any ✓'), !(await p.$('.card [data-act="wsrecheck"]')));
-  // guide
-  await p.click('[data-act="study"]');
-  const gt = await p.textContent('#app');
-  check(tag('guide shows date and sections'), gt.includes('12 December 2026') && gt.includes('They all') && gt.includes('My plan, in order') && gt.includes('Lessons') && gt.includes('shall be requited'));
-  check(tag('guide no sideways scroll'), await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
-  check(tag('print button'), await p.$('[data-act="studyprint"]'));
-  if (scheme === 'light') { await p.screenshot({ path: '/home/claude/work/g1.png' }); await p.emulateMedia({ media: 'print' }); await p.pdf({ path: '/home/claude/work/guide.pdf', format: 'A4', printBackground: true }).catch(() => {}); await p.emulateMedia({ media: 'screen' }); }
   // form detective
   await p.click('[data-act="fdopen"]');
   await p.click('[data-act="fdgo"][data-arg="all"]');
