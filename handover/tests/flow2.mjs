@@ -36,8 +36,8 @@ for (const scheme of ['light', 'dark']) {
   await p.evaluate(() => { window.__T.ACT.back && window.__T.ACT.back(); });
   // guide
   await p.evaluate(() => window.__T.render());
-  await p.evaluate(() => { window.__T.ACT.vquit && 0; const b = document.querySelector('[data-tab=today]'); b && b.click(); }); await p.waitForTimeout(300); await p.click('#btnHelp'); await p.waitForTimeout(600); const gOpen = await p.evaluate(() => document.body.innerText.length + '|' + document.querySelectorAll('img').length);
-  check(`[${scheme}] guide opens with screenshots`, /\|\d+/.test(String(gOpen)) && +String(gOpen).split('|')[1] >= 10, gOpen);
+  await p.evaluate(() => { window.__T.ACT.vquit && 0; const b = document.querySelector('[data-tab=today]'); b && b.click(); }); await p.waitForTimeout(300); await p.click('#btnHelp'); await p.waitForTimeout(600); const gOpen = await p.evaluate(() => document.body.innerText.length + '|' + document.querySelectorAll('.gd .gd-sec').length + '|' + document.querySelectorAll('.gd img').length);
+  check(`[${scheme}] guide opens (text parts, no pictures)`, +String(gOpen).split('|')[1] >= 19 && +String(gOpen).split('|')[2] === 0, gOpen);
   await p.screenshot({ path: `/tmp/shot_${scheme}_guide.png` });
   okErr(p, `[${scheme}] day verses and guide`);
   await p.context().close();
