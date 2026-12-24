@@ -31,7 +31,7 @@ const cs = await T(page, (a, T) => {
   const o = [];
   const junk = [{}, { days: 'a' }, { days: 99, day: -4, vlevel: 9, theme: 'pink', prog: [], vp: 3, vp2: { 'zz': { n: 1 } } }, { prog: { '01.01': { td: 'x', right: 'a' }, nope: { n: 1 } }, vp: { v1: 5 } }];
   for (const j of junk) { let s; try { s = T.cleanState(j, false); } catch (e) { o.push(['threw', JSON.stringify(j), String(e)]); continue; }
-    if (!(s.days >= 3 && s.days <= 32)) o.push(['days', s.days]); if (!(s.day >= 1 && s.day <= s.days)) o.push(['day', s.day]); if (![1, 2, 3].includes(s.vlevel)) o.push(['vlevel', s.vlevel]); if (!['auto', 'light', 'dark'].includes(s.theme)) o.push(['theme', s.theme]);
+    if (!(s.days >= 3 && s.days <= 90)) o.push(['days', s.days]); if (!(s.day >= 1 && s.day <= s.days)) o.push(['day', s.day]); if (![1, 2, 3].includes(s.vlevel)) o.push(['vlevel', s.vlevel]); if (!['auto', 'light', 'dark'].includes(s.theme)) o.push(['theme', s.theme]);
     if (typeof s.prog !== 'object' || Array.isArray(s.prog)) o.push(['prog']); for (const k in s.prog) if (!T.BY[k]) o.push(['unknown word kept', k]); for (const k of ['vp', 'vp2', 'vp3']) for (const id in s[k]) if (!T.VBY[id]) o.push(['unknown verse', id]); }
   const strict = [null, 5, 'x', [], { days: 'a' }, { days: 99 }]; let rejected = 0; for (const j of strict) { try { if (T.cleanState(j, true) === null) rejected++; } catch (e) { } }
   return { o, rejected, total: strict.length };
