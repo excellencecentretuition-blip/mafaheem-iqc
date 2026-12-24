@@ -1430,21 +1430,26 @@ function viewDrills() {
 }
 
 /* ---------- Test ---------- */
-function pickQt(w) {
-  const qs = qtypes(w), wt = { type: 3, pick: 1.5, rev: 1 }; let tot = 0; const ws = qs.map(t => { const x = wt[t] || 1; tot += x; return x; });
+/* The day plan teaches meanings (word card + quiz), so plan tests ask meanings only (type / choose / English → Arabic).
+   A grammar question (who, when, form, gender, pronoun kind, root …) joins them only after that drill has been
+   practised in Drills or the Form Coach (PLAN_DRILL_MIN answers of that kind). The "all 792 words" test keeps every kind. */
+const MEANING_QTS = ['type', 'pick', 'rev'], PLAN_DRILL_MIN = 10;
+function qtLearnt(t) { return MEANING_QTS.indexOf(t) >= 0 || ((S.qs && S.qs[t] && S.qs[t].n) || 0) >= PLAN_DRILL_MIN; }
+function pickQt(w, all) {
+  const qs = qtypes(w).filter(t => all || qtLearnt(t)), wt = { type: 3, pick: 1.5, rev: 1 }; let tot = 0; const ws = qs.map(t => { const x = wt[t] || 1; tot += x; return x; });
   let r = Math.random() * tot, k = 0; for (; k < qs.length; k++) { r -= ws[k]; if (r <= 0) break; } return qs[Math.min(k, qs.length - 1)];
 }
 /* A mixed test of n questions: 2 / 3 / 4 of them are verses (for 10 / 20 / 30 questions), from the lessons of Day 1 to today, favouring weak and untried verses. */
 function mixedItems(n, pool) {
   const nv = n <= 10 ? 2 : n <= 20 ? 3 : 4, vpool = VERSES.filter(v => PL.vd[v.id] <= S.day);
   const vs = vPickWeighted(vpool, Math.min(nv, vpool.length));
-  const out = pickWeighted(pool || upToDay(S.day), Math.max(0, n - vs.length)).map(w => ({ id: w.id, qt: pickQt(w) }));
+  const out = pickWeighted(pool || upToDay(S.day), Math.max(0, n - vs.length)).map(w => ({ id: w.id, qt: pickQt(w, pool === W) }));
   vs.forEach((v, k) => { const pos = Math.max(0, Math.min(out.length, Math.floor((k + 1) * n / (vs.length + 1)) + rnd(3) - 1)); out.splice(pos, 0, { vid: v.id }); });
   return out;
 }
 function viewTest() {
-  return spotCard() + '<div class="card"><h2>Mixed test</h2><p class="muted" style="margin-top:0">Questions on words from Day 1 to Day ' + S.day + ': typing, choosing, and the verb / noun / pronoun / root drills. Words you get wrong come back more often.</p>' +
-    '<p class="muted small">A few verses are mixed in: 3 in 20 questions, 2 in Quick 10, 4 in 30. A verse counts as right at 85% or more without word help.</p><div class="opts"><button class="btn pri" data-act="mixed" data-arg="20">20 questions</button><button class="btn" data-act="mixed" data-arg="10">Quick 10</button><button class="btn" data-act="mixedall" data-arg="30">30 questions from all 792 words</button></div></div>';
+  return spotCard() + '<div class="card"><h2>Mixed test</h2><p class="muted" style="margin-top:0">Questions on the words you have learnt, Day 1 to Day ' + S.day + ': type or choose the meaning. A drill (verb, noun, pronoun, root) is added after you have practised it ' + PLAN_DRILL_MIN + ' times in Drills. Words you get wrong come back more often.</p>' +
+    '<p class="muted small">A few verses are mixed in: 3 in 20 questions, 2 in Quick 10, 4 in 30. A verse counts as right at 85% or more without word help.</p><div class="opts"><button class="btn pri" data-act="mixed" data-arg="20">20 questions</button><button class="btn" data-act="mixed" data-arg="10">Quick 10</button><button class="btn" data-act="mixedall" data-arg="30">30 questions from all 792 words (also words and drills not reached yet)</button></div></div>';
 }
 
 /* ---------- Mistakes ---------- */
@@ -4162,7 +4167,7 @@ const GD_SECS = [
     { ic: '📜', h: 'Verses', t: `For a verse, PhD means 85 percent or more, without Word help, on three different days, at that level.` }
   ] },
   { ic: '📝', t: 'Test', go: ['test', '', 'Open Test'], intro: `The Test tab checks everything together.`, items: [
-    { ic: '🎲', h: 'Mixed test', t: `Questions on the words from Day 1 up to today: typing, choosing, and the verb, noun, pronoun and root drills. Choose 20 questions, Quick 10, or 30 questions from all the words. Words you get wrong come back more often.` },
+    { ic: '🎲', h: 'Mixed test', t: `Questions only on the words you have learnt, from Day 1 up to today: type or choose the meaning. A drill, such as verb, noun, pronoun or root, is added only after you have practised it ten times in Drills. Choose 20 questions or Quick 10. The third choice, 30 questions from all the words, also asks words and drills you have not reached yet. Words you get wrong come back more often.` },
     { ic: '📜', h: 'Verses inside', t: `A few verses are mixed in: three in 20 questions, two in Quick 10, and four in 30. A verse counts as right at 85 percent or more, without word help.` },
     { ic: '🎯', h: 'My weak spots', t: `At the top of the Test tab, My weak spots builds a test from your own mistakes: the verses and typed meanings that keep going wrong. Choose Quick 10 or 20. It is ready after you have made some mistakes.` }
   ] },
@@ -4649,7 +4654,7 @@ function navInit() {
   NAV.on = true;
 }
 /*TESTHOOK*/
-if (location.hash === '#mf-selftest') window.__T = { getNav: () => NAV, navKey, navBack, WSV, BY, wsShowVerses, GA, GD_SECS, gdUnits, gdPlain, WW, wwItem, wwKeys, hookBox, rhook, wwPairsOf, wwPairKeys, getWWUpk: () => WWU.pk, wwRuleOpts, wwTestKeys, wwJudgeWord, cleanWw, getWWU: () => WWU, MC_ITEMS, mcChip, mcRulesHTML, coSets, coMap, coModel, coUnitOf, coTrapIds, CO_TEACH, WSV, wsStats, FD_FAM, fdFamilies, fdPool, fdOptions, fdRead, fdCat, wsFirstIds, getWSU: () => WSU, spotItems, spotVerses, spotWords, L, lListOf, lEn, lGo, lStop, lNS, cleanListen, W, BY, VERSES, VBY, D, VLEVELS, qtypes, makeQ, judgeTyped, judgeL1, judgeL2, judgeL3, cleanState, defaults, vStore, dayVerseIds, dayVerseStat, mixedItems, stepStatus, isPhD, vPhd, rec, record, vRecord, vrec, fullMatch, accepted, render, emergency, ACT, cpStore, cpRecOf, cpKnowOk, cpPick, cpWeakList, cleanCp, getCPA: () => CPA, getS: () => S, setS: x => { S = x; PL = planBuild(S.days); }, getSES: () => SES, getVS: () => VS, getPL: () => PL, planBuild, planSummary, PLAN_ORDER, PLAN_COMP, VW, VX, dayLessons, dayWords, upToDay, getV: () => V, vTodo, cleanVs, vsStats, vsStatsAll, vsLessonLine, getVSU: () => VSU };
+if (location.hash === '#mf-selftest') window.__T = { qtLearnt, pickQt, MEANING_QTS, getNav: () => NAV, navKey, navBack, WSV, BY, wsShowVerses, GA, GD_SECS, gdUnits, gdPlain, WW, wwItem, wwKeys, hookBox, rhook, wwPairsOf, wwPairKeys, getWWUpk: () => WWU.pk, wwRuleOpts, wwTestKeys, wwJudgeWord, cleanWw, getWWU: () => WWU, MC_ITEMS, mcChip, mcRulesHTML, coSets, coMap, coModel, coUnitOf, coTrapIds, CO_TEACH, WSV, wsStats, FD_FAM, fdFamilies, fdPool, fdOptions, fdRead, fdCat, wsFirstIds, getWSU: () => WSU, spotItems, spotVerses, spotWords, L, lListOf, lEn, lGo, lStop, lNS, cleanListen, W, BY, VERSES, VBY, D, VLEVELS, qtypes, makeQ, judgeTyped, judgeL1, judgeL2, judgeL3, cleanState, defaults, vStore, dayVerseIds, dayVerseStat, mixedItems, stepStatus, isPhD, vPhd, rec, record, vRecord, vrec, fullMatch, accepted, render, emergency, ACT, cpStore, cpRecOf, cpKnowOk, cpPick, cpWeakList, cleanCp, getCPA: () => CPA, getS: () => S, setS: x => { S = x; PL = planBuild(S.days); }, getSES: () => SES, getVS: () => VS, getPL: () => PL, planBuild, planSummary, PLAN_ORDER, PLAN_COMP, VW, VX, dayLessons, dayWords, upToDay, getV: () => V, vTodo, cleanVs, vsStats, vsStatsAll, vsLessonLine, getVSU: () => VSU };
 /*ENDTESTHOOK*/
 /* ====================== START ====================== */
 (function init() {
