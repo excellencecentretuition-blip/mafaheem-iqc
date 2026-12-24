@@ -40,8 +40,8 @@ for (const scheme of ['light', 'dark']) {
     check(tag('Again with my misses'), await p.$('[data-act="mcagain"]'));
     await p.click('[data-act="mcagain"]');
     check(tag('again set size = misses'), (await p.textContent('.pill')).trim() === '1 / ' + (12 - right));
-    await p.click('[data-act="mcclose"]');
-    await p.click('[data-act="mcopen"]');
+    await p.click('[data-act="mcclose"]'); /* ‹ Back = one step back: the Which meaning start screen (Stage 20 B) */
+    if (await p.$('[data-act="mcopen"]')) await p.click('[data-act="mcopen"]');
     check(tag('My misses set listed'), (await p.textContent('#app')).includes('My misses'));
   }
   // every family: first item starts and renders without errors

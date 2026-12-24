@@ -1232,6 +1232,7 @@ function finishSession() {
 const APP = $('#app');
 let V = { tab: 'today', detail: null, more: false, guide: false, listen: false, comp: false, vsheet: false, cpbook: 1, cplesson: null, cpopen: null, sheet: false, study: false, fd: null, mc: null, ww: null, coach: null, lesson: 1, q: '', scope: 'today', vbook: 1, vlesson: 1 };
 let DECK = null;
+const NAV = { st: [], cur: null, on: false, act: 0, dirty: false, quiet: 0, skip: 0, base: false, baseT: 0, ids: new WeakMap(), n: 0 }; /* in-app history (Stage 20 B) */
 function applyTheme() { document.documentElement.setAttribute('data-theme', S.theme || 'auto'); }
 function toast(msg) { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
 function confirmBox(msg, yes, onYes) {
@@ -1436,7 +1437,7 @@ function flagPanel() {
   if (!S.notes.length) return '';
   return '<div class="card mt" id="flagpanel"><h2>Your flagged answers</h2><p class="muted small" style="margin-top:0">Press OK if your answer is right. It then counts as correct for that word on this device. ✕ removes it.</p><div class="list">' + S.notes.map((n, i) => { const w = BY[n.id]; return '<div class="item" style="flex-wrap:wrap"><span class="ar">' + esc(w.ar) + '</span><span class="en" style="flex:1;min-width:140px">' + esc(w.en) + '<br>You wrote: <b>' + esc(n.a) + '</b></span><div style="display:flex;gap:8px;width:100%;justify-content:flex-end"><button class="btn sm ok" data-act="accept" data-arg="' + i + '">OK</button><button class="btn sm ghost" data-act="delnote" data-arg="' + i + '">✕</button></div></div>'; }).join('') + '</div></div>';
 }
-function renderSession() { try { renderSession0(); } catch (err) { emergency(err); } }
+function renderSession() { try { renderSession0(); } catch (err) { emergency(err); } navAfter(); }
 function renderSession0() {
   const S_ = SES; $('#nav').classList.add('hide');
   if (S_.phase === 'end') {
@@ -1494,17 +1495,17 @@ function renderSession0() {
   if (q.kind === 'type' && !fb) { const a = $('#ans'); if (a) a.focus(); }
   if (fb) { const nb = $('#nextBtn'); if (nb) { nb.focus({ preventScroll: true }); const f = document.querySelector('.fb'); if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
 }
-function renderDeck() { try { renderDeck0(); } catch (err) { emergency(err); } }
+function renderDeck() { try { renderDeck0(); } catch (err) { emergency(err); } navAfter(); }
 function renderDeck0() {
   $('#nav').classList.add('hide');
   const w = DECK.words[DECK.i]; S.seen[w.id] = 1; save();
   APP.innerHTML = '<div class="sesstop"><button class="iconbtn" data-act="quitdeck" aria-label="Close">✕</button><div class="bar"><i style="width:' + pct(DECK.i + 1, DECK.words.length) + '%"></i></div><span class="muted small">' + (DECK.i + 1) + '/' + DECK.words.length + '</span></div><div class="card">' + wordCard(w, { noFam: false }) + '</div>' +
-    '<div class="row"><button class="btn grow" data-act="deckprev"' + (DECK.i ? '' : ' disabled') + '>‹ Back</button><button class="btn pri grow" data-act="decknext">' + (DECK.i + 1 >= DECK.words.length ? 'Finish' : 'Next ›') + '</button></div>';
+    '<div class="row"><button class="btn grow" data-act="deckprev"' + (DECK.i ? '' : ' disabled') + '>‹ Previous</button><button class="btn pri grow" data-act="decknext">' + (DECK.i + 1 >= DECK.words.length ? 'Finish' : 'Next ›') + '</button></div>';
   window.scrollTo(0, 0);
 }
 
 /* ====================== ROUTER ====================== */
-function render() { try { renderMain(); } catch (err) { emergency(err); } }
+function render() { try { renderMain(); } catch (err) { emergency(err); } navAfter(); }
 function renderMain() {
   applyTheme();
   if (GA.k >= 0 && (!V.guide || DECK || VS || SES)) gaStop(); /* the guide voice stops when you leave the guide */
@@ -2879,7 +2880,7 @@ function viewCoach() {
     const T = CO_TEACH[P.u]; if (P.t >= T.length || P.t < 0) P.t = 0; const t = P.t;
     return coTop(U.n, unitLine + ' · ' + (t + 1) + ' / ' + T.length) + '<div class="card cocard coteach">' + T[t] + '</div>' +
       (t === 0 ? '<div class="center small"><button class="btn sm ghost" data-act="coskip">Skip this form – I\'m confident</button></div>' : '') +
-      coBar((t > 0 ? '<button class="btn" data-act="coteach" data-arg="-1">‹ Back</button>' : '') + '<button class="btn pri" data-act="coteach" data-arg="1">' + (t + 1 < T.length ? 'Next' : 'Start practice') + '</button>');
+      coBar((t > 0 ? '<button class="btn" data-act="coteach" data-arg="-1">‹ Previous</button>' : '') + '<button class="btn pri" data-act="coteach" data-arg="1">' + (t + 1 < T.length ? 'Next' : 'Start practice') + '</button>');
   }
   if (P.ph === 'again') return coTop(U.n, unitLine) + '<div class="card cocard"><h2>' + P.score + ' / ' + P.total + '</h2><p>Let\'s do this form once more – it will stick. The rule first, then new words and your misses.</p><p class="sgkey">' + esc(CO_RULE[P.u]) + '</p>' + rhook('co' + P.u) + '</div>' + coBar('<button class="btn pri" data-act="coagain">Practise again</button>');
   if (P.ph === 'vintro' || P.ph === 'sintro' || P.ph === 'rintro') {
@@ -3562,7 +3563,7 @@ function vBookHTML(r) {
   return r.marks.filter(x => x.b.raw).map(x => { const cls = x.st === 'ok' ? 'vok' : x.st === 'near' ? 'vnear' : x.st === 'reord' ? 'vreord' : x.st === 'moved' ? 'vmoved' : x.st === 'form' ? 'vform' : x.st === 'optmiss' ? 'vopt' : 'vmiss'; return '<span class="vw ' + cls + '">' + esc(x.b.raw) + '</span>'; }).join(' ');
 }
 function vUserHTML(r) { return r.U.map((u, j) => '<span class="vw ' + (r.ucls ? r.ucls[j] : (r.um[j] === -1 ? 'vextra' : r.um[j] === -2 ? 'vreord' : 'vok')) + '">' + esc(u) + '</span>').join(' '); }
-function renderVerse() { try { renderVerse0(); } catch (err) { emergency(err); } }
+function renderVerse() { try { renderVerse0(); } catch (err) { emergency(err); } navAfter(); }
 function renderVerse0() {
   $('#nav').classList.add('hide');
   const S_ = VS;
@@ -4023,6 +4024,7 @@ const GD_SECS = [
     { ic: '✅', h: 'The book is always right', t: `Every Arabic word and English meaning comes from the books. The memory hooks are only helpers to remember a word. The book's meaning is the one that counts.` },
     { ic: '🔓', h: 'No login', t: `There is no login. Your progress is saved inside this browser, on this phone. Save a backup now and then. The section Keep your progress safe tells you how.` },
     { ic: '🧭', h: 'The six tabs and two buttons', t: `At the bottom you see six tabs: Today, Learn, Drills, Test, Verses and Mistakes. At the top, the question mark opens this guide, and the gear opens Settings.` },
+    { ic: '↩️', h: 'Going back', t: `The phone's Back button or Back gesture goes back one screen, the same as the ‹ Back button on a screen. When you open a word, a verse or another screen from somewhere, Back takes you to the same place again, with the same scroll position and the same filter. An open box closes first. In a running session or test, Back asks first whether to stop. On the first screen, press Back twice to leave the app.` },
     { ic: '🌱', h: 'A little every day', t: `A little every day is better than a lot once a week. Open Today, do the steps, and stop. The app brings back what you got wrong.` }
   ] },
   { ic: '🏠', t: 'Today: your daily plan', go: ['today', '', 'Open Today'], intro: `Today is the first tab. It tells you what to do now.`, items: [
@@ -4473,13 +4475,123 @@ document.addEventListener('change', e => {
   else if (k === 'cpspeed') { S.listen.rateAr = fixNum(+val, 0.5, 1.5, 1); save(); }
 });
 
+/* ====================== NAVIGATION: phone Back + return to the same place (Stage 20 batch B) ======================
+   Every screen has a key (navKey). When the key changes, the screen we leave is kept on a stack (NAV.st) with its
+   navigation fields, open session objects, scroll position and open <details>, and one browser history entry is added.
+   The phone Back gesture (popstate) and every in-app "‹ Back" / close button go back one step on that stack.
+   A screen that is already on the stack (e.g. a session closes and shows the screen it started from) counts as going back.
+   A finished session / test is not kept: leaving it does not add a step. */
+const NAVF = ['tab', 'detail', 'more', 'guide', 'listen', 'comp', 'vsheet', 'sheet', 'fd', 'mc', 'ww', 'coach', 'cpopen'];
+function navId(o) { if (!o || typeof o !== 'object') return 0; let n = NAV.ids.get(o); if (!n) { n = ++NAV.n; NAV.ids.set(o, n); } return n; }
+function navKey() {
+  if (DECK) return 'D#' + navId(DECK);
+  if (VS) return 'VS#' + navId(VS);
+  if (SES) return 'S#' + navId(SES);
+  if (V.guide) return 'guide';
+  if (V.more) return 'more';
+  if (V.listen) return 'listen';
+  if (V.tab === 'verses') return V.comp ? 'comp' : V.vsheet ? 'vsheet' : 'verses';
+  if (V.tab === 'learn') {
+    if (V.detail) return 'w:' + V.detail;
+    if (V.coach) return 'coach' + (V.coach === true ? '' : ':' + V.coach);
+    if (V.fd) return V.fd.stage === 'start' ? 'fd' : 'fd#' + navId(V.fd);
+    if (V.mc) return V.mc.stage === 'start' ? 'mc' : V.mc.stage === 'rules' ? 'mc:rules' : 'mc#' + navId(V.mc);
+    if (V.ww) return V.ww.stage === 'list' ? 'ww' : 'ww#' + navId(V.ww);
+    if (V.sheet) return 'sheet:' + WSK;
+    return 'learn';
+  }
+  return V.tab;
+}
+const navTrans = k => /^(D|VS|S|fd|mc|ww)#/.test(k); /* sessions and tests */
+function navDone() { /* the screen shown now is a finished session or test */
+  if (DECK) return false;
+  if (VS) return VS.phase === 'end';
+  if (SES) return SES.phase === 'end';
+  const F = V.tab === 'learn' && !V.detail && (V.fd || V.mc || V.ww); return !!(F && F.stage === 'end');
+}
+function navSnap(k) {
+  const v = {}; NAVF.forEach(f => { v[f] = V[f]; });
+  return { k, v, DECK, VS, SES, VPARK, WSK, y: window.scrollY || 0, det: null, done: navDone() };
+}
+function navLook(s) { /* scroll and open <details> of the screen being left */
+  if (!s) return; s.y = window.scrollY || 0;
+  s.det = Array.prototype.map.call(APP.querySelectorAll('details'), d => d.open ? 1 : 0);
+}
+function navAfter() { if (!NAV.on || NAV.quiet) return; if (NAV.act) { NAV.dirty = true; return; } navCommit(); }
+function navPush() {
+  if (NAV.base) { NAV.base = false; clearTimeout(NAV.baseT); try { history.pushState({ mf: 0 }, ''); } catch (e) { } }
+  try { history.pushState({ mf: NAV.st.length }, ''); } catch (e) { }
+}
+function navCommit() {
+  NAV.dirty = false;
+  const k = navKey(), c = NAV.cur;
+  if (k === c.k) { const y = c.y, det = c.det; NAV.cur = navSnap(k); NAV.cur.y = y; NAV.cur.det = det; return; }
+  let i = -1; for (let j = NAV.st.length - 1; j >= 0; j--) if (NAV.st[j].k === k) { i = j; break; }
+  if (i >= 0) { /* back to a screen we came from */
+    const s = NAV.st[i], n = NAV.st.length - i; NAV.st.length = i;
+    NAV.skip++; try { history.go(-n); } catch (e) { NAV.skip--; }
+    navRestore(s); return;
+  }
+  if (!(navTrans(c.k) && (c.done || navTrans(k)))) { NAV.st.push(c); navPush(); }
+  NAV.cur = navSnap(k); NAV.cur.y = 0;
+}
+function navRestore(s) {
+  NAV.quiet++;
+  try {
+    document.querySelectorAll('.modal').forEach(m => m.remove()); document.body.classList.remove('coachon');
+    NAVF.forEach(f => { V[f] = s.v[f]; });
+    DECK = s.DECK; VS = s.VS; SES = s.SES; VPARK = s.VPARK; WSK = s.WSK;
+    render();
+  } finally { NAV.quiet--; }
+  NAV.cur = navSnap(navKey()); NAV.cur.y = s.y; NAV.cur.det = s.det;
+  if (s.det) { const ds = APP.querySelectorAll('details'); if (ds.length === s.det.length) ds.forEach((d, j) => { d.open = !!s.det[j]; }); }
+  const y = s.y || 0, go = () => window.scrollTo(0, y);
+  go(); requestAnimationFrame(go); setTimeout(go, 60);
+}
+function navBack() { /* one step back, like the phone Back gesture */
+  if (!NAV.st.length) return false;
+  const s = NAV.st.pop(); NAV.skip++; try { history.back(); } catch (e) { NAV.skip--; }
+  navRestore(s); return true;
+}
+function navGuard() { /* leaving these asks first (same wording as their own Stop buttons) */
+  if (VS && VS.phase !== 'end') return VS.comp ? 'Stop this competition session? Your checked verses are saved.' : VS.emb ? 'Stop this test? Your saved answers are kept.' : 'Stop this verse session? Your checked verses are saved.';
+  if (SES && SES.phase !== 'end') return 'Stop this session? Your answers so far are saved.';
+  if (V.tab === 'learn' && !V.detail && V.ww && V.ww.stage === 'q' && V.ww.first && Object.keys(V.ww.first).length) return 'Stop this test? Your answers so far are saved.';
+  return '';
+}
+function navPopped() {
+  if (NAV.skip) { NAV.skip--; return; }
+  const ms = document.querySelectorAll('.modal');
+  if (ms.length) { ms[ms.length - 1].remove(); navPush0(); return; } /* Back closes an open box first */
+  const g = navGuard();
+  if (g) { navPush0(); confirmBox(g, 'Stop', () => { try { cpStop(); } catch (e) { } if (!navBack()) { VS = null; SES = null; render(); } }); return; }
+  if (NAV.st.length) { navRestore(NAV.st.pop()); return; }
+  /* at the first screen: go to Today, or ask for a second Back to leave */
+  if (navKey() !== 'today') { navPush0(); openMain('today'); return; }
+  NAV.base = true; toast('Press Back again to leave the app');
+  clearTimeout(NAV.baseT); NAV.baseT = setTimeout(() => { if (NAV.base) { NAV.base = false; try { history.pushState({ mf: 0 }, ''); } catch (e) { } } }, 2500);
+}
+function navPush0() { try { history.pushState({ mf: NAV.st.length }, ''); } catch (e) { } }
+function navWrap(f) { return (a, el) => { if (!NAV.st.length) return f(a, el); NAV.quiet++; try { f(a, el); } finally { NAV.quiet--; } navBack(); }; }
+/* every "‹ Back" / close button = one step back (when there is a step to go back to) */
+['back', 'closemore', 'wsclose', 'fdclose', 'mcclose', 'wwclose', 'coexit', 'comenuclose', 'cotrapsclose', 'vsclose', 'lback', 'gback', 'cpback', 'vback'].forEach(k => { if (ACT[k]) ACT[k] = navWrap(ACT[k]); });
+document.addEventListener('click', e => { if (!NAV.on) return; navLook(NAV.cur); NAV.act++; setTimeout(navEnd, 0); }, true);
+document.addEventListener('keydown', e => { if (!NAV.on) return; navLook(NAV.cur); NAV.act++; setTimeout(navEnd, 0); }, true);
+document.addEventListener('change', e => { if (!NAV.on) return; NAV.act++; setTimeout(navEnd, 0); }, true);
+function navEnd() { if (NAV.act > 0) NAV.act--; if (!NAV.act && NAV.dirty) navCommit(); }
+window.addEventListener('popstate', navPopped);
+function navInit() {
+  NAV.cur = navSnap(navKey());
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; history.replaceState({ mf: 'base' }, ''); history.pushState({ mf: 0 }, ''); } catch (e) { }
+  NAV.on = true;
+}
 /*TESTHOOK*/
-if (location.hash === '#mf-selftest') window.__T = { WSV, BY, wsShowVerses, GA, GD_SECS, gdUnits, gdPlain, WW, wwItem, wwKeys, hookBox, rhook, wwPairsOf, wwPairKeys, getWWUpk: () => WWU.pk, wwRuleOpts, wwTestKeys, wwJudgeWord, cleanWw, getWWU: () => WWU, MC_ITEMS, mcChip, mcRulesHTML, coSets, coMap, coModel, coUnitOf, coTrapIds, CO_TEACH, WSV, wsStats, FD_FAM, fdFamilies, fdPool, fdOptions, fdRead, fdCat, wsFirstIds, getWSU: () => WSU, spotItems, spotVerses, spotWords, L, lListOf, lEn, lGo, lStop, lNS, cleanListen, W, BY, VERSES, VBY, D, VLEVELS, qtypes, makeQ, judgeTyped, judgeL1, judgeL2, judgeL3, cleanState, defaults, vStore, dayVerseIds, dayVerseStat, mixedItems, stepStatus, isPhD, vPhd, rec, record, vRecord, vrec, fullMatch, accepted, render, emergency, ACT, cpStore, cpRecOf, cpKnowOk, cpPick, cpWeakList, cleanCp, getCPA: () => CPA, getS: () => S, setS: x => { S = x; DM = dayMap(S.days); }, getSES: () => SES, getVS: () => VS, getDM: () => DM, getV: () => V, vTodo, cleanVs, vsStats, vsStatsAll, vsLessonLine, getVSU: () => VSU };
+if (location.hash === '#mf-selftest') window.__T = { getNav: () => NAV, navKey, navBack, WSV, BY, wsShowVerses, GA, GD_SECS, gdUnits, gdPlain, WW, wwItem, wwKeys, hookBox, rhook, wwPairsOf, wwPairKeys, getWWUpk: () => WWU.pk, wwRuleOpts, wwTestKeys, wwJudgeWord, cleanWw, getWWU: () => WWU, MC_ITEMS, mcChip, mcRulesHTML, coSets, coMap, coModel, coUnitOf, coTrapIds, CO_TEACH, WSV, wsStats, FD_FAM, fdFamilies, fdPool, fdOptions, fdRead, fdCat, wsFirstIds, getWSU: () => WSU, spotItems, spotVerses, spotWords, L, lListOf, lEn, lGo, lStop, lNS, cleanListen, W, BY, VERSES, VBY, D, VLEVELS, qtypes, makeQ, judgeTyped, judgeL1, judgeL2, judgeL3, cleanState, defaults, vStore, dayVerseIds, dayVerseStat, mixedItems, stepStatus, isPhD, vPhd, rec, record, vRecord, vrec, fullMatch, accepted, render, emergency, ACT, cpStore, cpRecOf, cpKnowOk, cpPick, cpWeakList, cleanCp, getCPA: () => CPA, getS: () => S, setS: x => { S = x; DM = dayMap(S.days); }, getSES: () => SES, getVS: () => VS, getDM: () => DM, getV: () => V, vTodo, cleanVs, vsStats, vsStatsAll, vsLessonLine, getVSU: () => VSU };
 /*ENDTESTHOOK*/
 /* ====================== START ====================== */
 (function init() {
   const n = importOld(); applyTheme();
-  S.day = Math.max(1, Math.min(S.days, S.day)); render();
+  S.day = Math.max(1, Math.min(S.days, S.day)); render(); navInit();
   if (n) toast('Progress for ' + n + ' words imported from the old app');
 })();
 

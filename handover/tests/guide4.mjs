@@ -105,7 +105,7 @@ for (const scheme of ['light', 'dark']) {
   await p.click('[data-act=glisten][data-arg="5"]'); await p.waitForTimeout(60);
   check(tag('pressing it again stops'), (await ga(p)).k === -1 && await quiet(p) && /Listen to this part/.test(await p.textContent('[data-act=glisten][data-arg="5"]')));
   // read from a sentence
-  await p.evaluate(() => { window.__spoken.length = 0; window.__delay = 250; }); const kk = 20;
+  await p.evaluate(() => { window.__spoken.length = 0; window.__delay = 250; }); const kk = 21;
   await p.click(`[data-act=gfrom][data-arg="${kk}"]`); await p.waitForFunction(() => window.__spoken.length >= 3, null, { timeout: 5000 });
   sp = await spoken(p); check(tag('"read from here" starts at that sentence and goes on'), sp[0] === un[kk] && sp[1] === un[kk + 1] && sp[2] === un[kk + 2], sp.slice(0, 2));
   // ---------- speed and voice ----------
