@@ -1,0 +1,11 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-gpu'] });
+const p = await (await b.newContext({ viewport: { width: 360, height: 740 } })).newPage();
+await p.goto('file://' + process.argv[2] + '#mf-selftest'); await p.waitForSelector('#app .card', { timeout: 20000 });
+const r = await p.evaluate(() => { const kinds = {}; let mism = 0, unk = 0;
+  const near = []; W.forEach(w => { const f = WSV.find(w); f.own.concat(f.other).forEach(x => { kinds[x.kind] = (kinds[x.kind] || 0) + 1; if (x.kind !== 'other' && [...x.marks].some(i => !x.ext.get(i))) unk++; });
+    if (!f.own.length && !f.other.length) { const n = WSV.near(w); if (n.length) near.push([w.id, w.ar, w.en.slice(0, 18), n.length, n.slice(0, 2).map(x => [...x.marks].map(i => x.raw[i]).join(' ')).join(' | ')]); } });
+  return { kinds, unk, near }; });
+console.log(JSON.stringify(r.kinds), 'unknown ext', r.unk);
+r.near.forEach(x => console.log(x.join('  ')));
+await b.close();

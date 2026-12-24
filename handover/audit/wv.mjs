@@ -1,0 +1,16 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import fs from 'fs';
+const file = process.argv[2];
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-gpu'] });
+const p = await (await b.newContext({ viewport: { width: 360, height: 740 } })).newPage();
+await p.goto('file://' + file + '#mf-selftest'); await p.waitForSelector('#app .card', { timeout: 20000 });
+const out = await p.evaluate(() => W.map(w => { const r = WSV.find(w);
+  const f = a => a.map(x => ({ v: x.v.id, ex: x.exact, tok: [...x.marks].map(i => x.raw[i]).join(' ') }));
+  return { id: w.id, ar: w.ar, en: w.en, type: w.type, lesson: w.lesson, book: w.book, own: f(r.own), other: f(r.other), m: r.own.concat(r.other).map(x => [x.v.id, [...x.marks], x.exact ? 1 : 0]) }; }));
+const vt = await p.evaluate(() => VERSES.map(v => ({ id: v.id, lesson: v.lesson, book: v.book, raw: String(vArabic(v)).split(/[\s۝ۖ-ۜ۞۩()\[\]«»0-9٠-٩۰-۹،؛.,:!?…]+/).filter(Boolean) })));
+fs.writeFileSync("/home/claude/audit/vt.json", JSON.stringify(vt));
+fs.writeFileSync('/home/claude/audit/wv.json', JSON.stringify(out));
+const nz = out.filter(o => !o.own.length && !o.other.length);
+const nolesson = out.filter(o => (o.own.length + o.other.length) && !o.own.length);
+console.log('words', out.length, 'no verse at all', nz.length, 'only other lessons', nolesson.length, 'own-lesson hit', out.filter(o=>o.own.length).length);
+await b.close();

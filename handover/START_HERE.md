@@ -2,7 +2,7 @@
 
 Read this first, then `Mafaheem_Notes.md` (all stages, rules, decisions).
 
-**Done 19 Dec: Stage 18 = Release 1 (📜 Verse sheet + app cleaned for sharing) and Stage 19 = Release 2 (full in-app user guide with browser audio, replaces the picture guide); see the end of `Mafaheem_Notes.md`.** **Next: Stage 16b–d word hooks (Book 1 222, Book 2 155, Book 3 219), when Adeel asks.** Built: Form Coach (13), Which meaning here? (14), My weak words (15), pair + rule hooks shown everywhere (16a), 56 hooks for the 18 Dec word sheet report (16a+).
+**Done 19 Dec: Stage 18 = Release 1 (📜 Verse sheet + app cleaned for sharing) and Stage 19 = Release 2 (full in-app user guide with browser audio, replaces the picture guide); see the end of `Mafaheem_Notes.md`.** **24 Dec: Stage 20 overall audit, batch A (matching fixes, labels, dimmed joined letters) is done. Next: batch B = navigation (browser Back gesture, return to the same place, scroll kept), then batch C = day plan longer than 32 days (up to ~90, words re-ordered so every day completes at least one verse; see the end of `Mafaheem_Notes.md`). Stage 16b–d word hooks (Book 1 222, Book 2 155, Book 3 219) only when Adeel asks.** Built: Form Coach (13), Which meaning here? (14), My weak words (15), pair + rule hooks shown everywhere (16a), 56 hooks for the 18 Dec word sheet report (16a+).
 
 - `Mafaheem_Trainer_source.html` is the readable app. All changes are made here.
 - Build the file that goes online: `cd build && node build.mjs ../Mafaheem_Trainer_source.html ../mafaheem-trainer.html` (needs Node and esbuild). Copy the result to `index.html` on the `main` branch (that is what GitHub Pages shows).
