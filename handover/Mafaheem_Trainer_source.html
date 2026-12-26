@@ -1432,9 +1432,10 @@ function viewDrills() {
 /* ---------- Test ---------- */
 /* The day plan teaches meanings (word card + quiz), so plan tests ask meanings only (type / choose / English → Arabic).
    A grammar question (who, when, form, gender, pronoun kind, root …) joins them only after that drill has been
-   practised in Drills or the Form Coach (PLAN_DRILL_MIN answers of that kind). The "all 792 words" test keeps every kind. */
+   practised in Drills or the Form Coach and mostly right (at least PLAN_DRILL_MIN answers of that kind, 70 % or more right). The "all 792 words" test keeps every kind. */
 const MEANING_QTS = ['type', 'pick', 'rev'], PLAN_DRILL_MIN = 10;
-function qtLearnt(t) { return MEANING_QTS.indexOf(t) >= 0 || ((S.qs && S.qs[t] && S.qs[t].n) || 0) >= PLAN_DRILL_MIN; }
+const PLAN_DRILL_ACC = 0.7;
+function qtLearnt(t) { if (MEANING_QTS.indexOf(t) >= 0) return true; const x = S.qs && S.qs[t]; return !!x && x.n >= PLAN_DRILL_MIN && (x.n - x.w) / x.n >= PLAN_DRILL_ACC; }
 function pickQt(w, all) {
   const qs = qtypes(w).filter(t => all || qtLearnt(t)), wt = { type: 3, pick: 1.5, rev: 1 }; let tot = 0; const ws = qs.map(t => { const x = wt[t] || 1; tot += x; return x; });
   let r = Math.random() * tot, k = 0; for (; k < qs.length; k++) { r -= ws[k]; if (r <= 0) break; } return qs[Math.min(k, qs.length - 1)];
@@ -1448,7 +1449,7 @@ function mixedItems(n, pool) {
   return out;
 }
 function viewTest() {
-  return spotCard() + '<div class="card"><h2>Mixed test</h2><p class="muted" style="margin-top:0">Questions on the words you have learnt, Day 1 to Day ' + S.day + ': type or choose the meaning. A drill (verb, noun, pronoun, root) is added after you have practised it ' + PLAN_DRILL_MIN + ' times in Drills. Words you get wrong come back more often.</p>' +
+  return spotCard() + '<div class="card"><h2>Mixed test</h2><p class="muted" style="margin-top:0">Questions on the words you have learnt, Day 1 to Day ' + S.day + ': type or choose the meaning. A drill (verb, noun, pronoun, root) is added once you have answered it ' + PLAN_DRILL_MIN + ' times in Drills with 7 in 10 right. Words you get wrong come back more often.</p>' +
     '<p class="muted small">A few verses are mixed in: 3 in 20 questions, 2 in Quick 10, 4 in 30. A verse counts as right at 85% or more without word help.</p><div class="opts"><button class="btn pri" data-act="mixed" data-arg="20">20 questions</button><button class="btn" data-act="mixed" data-arg="10">Quick 10</button><button class="btn" data-act="mixedall" data-arg="30">30 questions from all 792 words (also words and drills not reached yet)</button></div></div>';
 }
 
@@ -4167,7 +4168,7 @@ const GD_SECS = [
     { ic: '📜', h: 'Verses', t: `For a verse, PhD means 85 percent or more, without Word help, on three different days, at that level.` }
   ] },
   { ic: '📝', t: 'Test', go: ['test', '', 'Open Test'], intro: `The Test tab checks everything together.`, items: [
-    { ic: '🎲', h: 'Mixed test', t: `Questions only on the words you have learnt, from Day 1 up to today: type or choose the meaning. A drill, such as verb, noun, pronoun or root, is added only after you have practised it ten times in Drills. Choose 20 questions or Quick 10. The third choice, 30 questions from all the words, also asks words and drills you have not reached yet. Words you get wrong come back more often.` },
+    { ic: '🎲', h: 'Mixed test', t: `Questions only on the words you have learnt, from Day 1 up to today: type or choose the meaning. A drill, such as verb, noun, pronoun or root, is added only once you have answered it ten times in Drills and got 7 in 10 right. Choose 20 questions or Quick 10. The third choice, 30 questions from all the words, also asks words and drills you have not reached yet. Words you get wrong come back more often.` },
     { ic: '📜', h: 'Verses inside', t: `A few verses are mixed in: three in 20 questions, two in Quick 10, and four in 30. A verse counts as right at 85 percent or more, without word help.` },
     { ic: '🎯', h: 'My weak spots', t: `At the top of the Test tab, My weak spots builds a test from your own mistakes: the verses and typed meanings that keep going wrong. Choose Quick 10 or 20. It is ready after you have made some mistakes.` }
   ] },

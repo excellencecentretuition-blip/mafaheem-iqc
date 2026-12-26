@@ -76,13 +76,15 @@ for (const scheme of ['light', 'dark']) {
   const fair = await T(p, (a, T) => { const S = T.getS(); S.days = 90; S.day = 1; S.qs = {}; T.setS(S); const pl = T.getPL(); const kinds = {}; let late = 0;
     for (let k = 0; k < 40; k++) T.mixedItems(20, null).forEach(x => { if (x.vid) { if (pl.vd[x.vid] > 1) late++; return; } kinds[x.qt] = (kinds[x.qt] || 0) + 1; if (pl.wd[x.id] > 1) late++; });
     const meaningOnly = Object.keys(kinds).every(q => T.MEANING_QTS.includes(q));
-    S.qs = { pkind: { n: 10, w: 2 } }; T.setS(S); const k2 = {}; for (let k = 0; k < 60; k++) T.mixedItems(20, null).forEach(x => { if (!x.vid) k2[x.qt] = (k2[x.qt] || 0) + 1; });
+    S.qs = { pkind: { n: 10, w: 4 }, who: { n: 30, w: 12 } }; T.setS(S); const k1 = {}; for (let k = 0; k < 60; k++) T.mixedItems(20, null).forEach(x => { if (!x.vid) k1[x.qt] = 1; });
+    const weakOut = Object.keys(k1).every(q => T.MEANING_QTS.includes(q));
+    S.qs = { pkind: { n: 10, w: 3 } }; T.setS(S); const k2 = {}; for (let k = 0; k < 60; k++) T.mixedItems(20, null).forEach(x => { if (!x.vid) k2[x.qt] = (k2[x.qt] || 0) + 1; });
     const allK = {}; for (let k = 0; k < 20; k++) T.mixedItems(30, T.W).forEach(x => { if (!x.vid) allK[x.qt] = 1; });
     S.qs = {}; T.setS(S);
-    return { kinds, late, meaningOnly, pkindAfter: !!k2.pkind, onlyPkindExtra: Object.keys(k2).every(q => T.MEANING_QTS.includes(q) || q === 'pkind'), allKinds: Object.keys(allK).length };
+    return { kinds, late, meaningOnly, weakOut, pkindAfter: !!k2.pkind, onlyPkindExtra: Object.keys(k2).every(q => T.MEANING_QTS.includes(q) || q === 'pkind'), allKinds: Object.keys(allK).length };
   });
   check(tag('day 1 of 90 mixed test: only learnt words and complete verses, meaning questions only (no pronoun / verb drills)'), fair.late === 0 && fair.meaningOnly && Object.keys(fair.kinds).length >= 2, fair);
-  check(tag('a drill joins the plan test after 10 answers in Drills (pronoun kind only)'), fair.pkindAfter && fair.onlyPkindExtra, fair);
+  check(tag('a drill joins the plan test only at 10+ answers with 70 %+ right (6/10 and 18/30 stay out; 7/10 joins)'), fair.weakOut && fair.pkindAfter && fair.onlyPkindExtra, fair);
   check(tag('the "all 792 words" test still asks every kind'), fair.allKinds > 6, fair);
   // ---- verse screen: opening letters note ----
   const vx = await T(p, (a, T) => { T.render(); const S = T.getS(); S.day = 1; T.setS(S); T.ACT.vone ? null : null; return null; });
